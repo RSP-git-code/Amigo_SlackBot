@@ -175,7 +175,9 @@ Screenshots are shown at full width so the text stays readable. Click an image t
 
 #### App Home and feature controls
 
-_Screenshot to be added._ App Home shows the buttons for Breathe, Meeting cue cards and Latte break, plus the voice on/off toggle.
+The Home tab explains what Amigo does and how it treats the user, with one-tap buttons for Breathe, Meeting cue cards and Latte break, and the voice on/off toggle.
+
+<img src="docs/images/slack-app-home.png" width="760" alt="Amigo App Home tab with feature buttons and voice toggle">
 
 #### Meeting cue cards
 
