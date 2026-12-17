@@ -6,7 +6,7 @@ try { for (const l of fs.readFileSync(path.join(__dirname, '..', '.env'), 'utf8'
 const { App } = require('@slack/bolt');
 const brain = require('./brain');
 const store = require('./store');
-const { parse, parseMinutes } = require('./commands');
+const { parse, parseMinutes, naturalHelp, wantsCheer } = require('./commands');
 const { pickReaction } = require('./reactions');
 const { reminderText } = require('./remind');
 const vent = require('./vent');
@@ -15,6 +15,7 @@ const breather = require('./breather');
 const web = require('./web');
 const breatherUrl = () => web.urlFor(brain.config.breather_port || 3939, 5);
 const cards = require('./cards');
+const cheer = require('./cheer');
 const voice = require('./voice');
 const voiceOn = uid => brain.config.voice !== false && store.get(uid).voice !== false; // on unless the user (or workspace config) turns it off
 
@@ -178,6 +179,12 @@ async function handleDm({ message, say, client }) {
     if (k) await react(client, message, k);
     return;
   }
+  // "Cheer me up": a joke plus a motivation that fits the situation (distress never gets a joke).
+  if (wantsCheer(message.text) && !brain.isDistress(message.text)) { await say(cheer.format(cheer.make(message.text))); return; }
+  // Plain-language asks for the prep helpers (typed or spoken): "help me prepare, like flashcards", "some deep breaths"
+  { const nh = naturalHelp(message.text);
+    if (nh.cards) { await execCommand({ cmd: 'cards', arg: '' }, message.user, client, say, message.channel); if (nh.breathe) await say('Want a calm-down first? Say \x60breathe\x60 and I will guide you through a minute of breathing. 🌿'); return; }
+    if (nh.breathe) return execCommand({ cmd: 'breathe', arg: '' }, message.user, client, say, message.channel); }
   // Natural-language break request: "remind me for a break in 30 min", "meeting ke baad break schedule kr dena"
   if (/\b(break|breather)\b/i.test(message.text) && /\b(remind|schedule|nudge|set|kr dena|kar dena|chahiye|please|pls)\b/i.test(message.text)) {
     const mins = parseMinutes(message.text);
@@ -253,7 +260,7 @@ app.action('toggle_voice', async ({ ack, body, client }) => {
 app.event('app_home_opened', async ({ event, client }) => { if (event.tab === 'home') await refreshHome(client, event.user); });
 
 // ---------- /amigo ----------
-const HELP = '*Amigo commands*\n• `/amigo meeting 60`: nudge me for a break after a meeting (minutes)\n• `/amigo break 30`: break reminder in N minutes\n• `/amigo call yourself <nickname>`: rename me (just for you)\n• `language hindi|marathi|tamil|telugu|bengali|gujarati|english|hinglish|auto`\n• `prep board meeting at 3pm` (or just tell me: "I have a presentation at 3pm"): heads-up, calm-down moment and check-in\n• `remind me to send the report at 5pm`: a reminder just for you\n• `remind me to thank Priya tomorrow 10am`: a kindness nudge, sent to you (never to Priya)\n• `voice off` / `voice on`: send me voice clips (English or Hindi only) and I answer out loud too (English)\n• `breathe`: a 1-minute guided breathing exercise\n• `cards`: paste meeting notes, get ready-to-hold cue cards plus coaching notes\n• `esc` (or `postpone 45`): stop a break midway, I move it later and give you a calendar link\n• `latte`: a short latte-art break (I also offer it with break reminders, never push it)\n• `timer 5`: I ping you when the time is up\n• `vent`: I just listen, no advice, until you say `done`\n• `cancel`: remove all my pending reminders\n• `clear`: delete my messages in this chat and reset our conversation\n• `/amigo forget`: clear everything I know about you\n• `/amigo help`: this list';
+const HELP = '*Amigo commands*\n• `/amigo meeting 60`: nudge me for a break after a meeting (minutes)\n• `/amigo break 30`: break reminder in N minutes\n• `/amigo call yourself <nickname>`: rename me (just for you)\n• `language hindi|marathi|tamil|telugu|kannada|kanglish|bengali|gujarati|english|hinglish|auto`\n• `prep board meeting at 3pm` (or just tell me: "I have a presentation at 3pm"): heads-up, calm-down moment and check-in\n• `remind me to send the report at 5pm`: a reminder just for you\n• `remind me to thank Priya tomorrow 10am`: a kindness nudge, sent to you (never to Priya)\n• `voice off` / `voice on`: send me voice clips (English or Hindi only) and I answer out loud too (English)\n• `cheer me up` (or `joke`): a clean joke plus a motivation that fits your situation, e.g. `cheer me up, presentation today`\n• `breathe`: a 1-minute guided breathing exercise\n• `cards`: paste meeting notes, get ready-to-hold cue cards plus coaching notes\n• `esc` (or `postpone 45`): stop a break midway, I move it later and give you a calendar link\n• `latte`: a short latte-art break (I also offer it with break reminders, never push it)\n• `timer 5`: I ping you when the time is up\n• `vent`: I just listen, no advice, until you say `done`\n• `cancel`: remove all my pending reminders\n• `clear`: delete my messages in this chat and reset our conversation\n• `/amigo forget`: clear everything I know about you\n• `/amigo help`: this list';
 // Delete Amigo's own messages in this DM (chat:write + im:history) and wipe short-term memory.
 async function clearChat(client, channel, uid, say) {
   brain.clearHistory(uid);
@@ -342,6 +349,7 @@ async function execCommand(p, uid, client, say, channel) {
     case 'breathe': if (breathing.has(uid)) return say('Already breathing together. 🌿'); if (!channel || !channel.startsWith('D')) await say('Starting in our DM. 🌿'); return startBreathing(client, uid, channel);
     case 'postpone': { const msg = await postponeBreak(client, uid, p.minutes || 30); await say(msg); refreshHome(client, uid); return; }
     case 'latte': await playLatte(client, uid, channel); return;
+    case 'cheer': return say(cheer.format(cheer.make(p.arg || '')));
     case 'cards': {
       const ch = channel && channel.startsWith('D') ? channel : uid;
       if (!p.arg) { store.set(uid, { cardsUntil: Date.now() + 10 * 60000 }); return say(cards.ENTER); }
@@ -417,7 +425,7 @@ app.error(async e => console.error('bolt error', e?.message || e));
 (async () => {
   if (!process.env.SLACK_BOT_TOKEN || !process.env.SLACK_APP_TOKEN) { console.error('Missing SLACK_BOT_TOKEN / SLACK_APP_TOKEN in .env'); process.exit(1); }
   await app.start();
-  brain.warmup().then(() => console.log('[ollama] warmed up'));
+  brain.warmup().then(ok => console.log(ok ? '[ollama] warmed up' : '[ollama] NOT reachable: start Ollama (ollama serve) or English chat falls back to short canned replies'));
   if (brain.config.voice !== false) voice.warmup();
   if (brain.config.breather_page !== false) { web.start(brain.config.breather_port || 3939); breather.setPageUrl(breatherUrl()); }
   console.log('⚡ Amigo is running (Socket Mode). Language policy:', brain.config.language_policy);

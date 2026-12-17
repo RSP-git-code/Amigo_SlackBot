@@ -1,5 +1,6 @@
 // Meeting flashcards: turn rough notes into ready-to-hold cue cards (open, key points, likely questions, close, calm card)
 // plus a few coaching notes. Rule-based on purpose: instant, private, no model, nothing stored.
+const cheerUp = require('./cheer');
 const WPM = 130;
 const FILLERS = /\b(um+|uh+|erm|basically|actually|you know|kind of|sort of|like,|literally|honestly)\b/gi;
 const HEDGES = /\b(i think|maybe|perhaps|sorry|i guess|just|a bit|hopefully|probably)\b/gi;
@@ -25,7 +26,7 @@ function split(text) {
 // -> { topic, cards: [{ title, lines[] }], coach: [string], minutes }
 function buildCards(text) {
   const { topic: t, points: all } = split(text);
-  if (!all.length) return null;
+  if (all.length < 2) return null; // one sentence is not enough to build cards from
   const points = all.slice(0, 5), extra = all.length - points.length;
   const topic = t || cue(points[0]);
   const words = wc(text), minutes = Math.max(1, Math.round(words / WPM * 10) / 10);
@@ -47,14 +48,14 @@ function buildCards(text) {
   if (!num) coach.push('Add one concrete number or example. It makes a point stick.');
   if (!ask) coach.push('I could not find a clear ask. Finish with exactly what you need and by when.');
   if (extra > 0) coach.push(`You gave me ${all.length} points, I used the first 5. Which ${extra} can wait for the Q&A?`);
-  return { topic, cards, coach: coach.slice(0, 3), minutes, words };
+  return { topic, cards, coach: coach.slice(0, 3), minutes, words, cheer: cheerUp.make(`${topic} ${text}`) };
 }
 
-function toBlocks({ topic, cards, coach }) {
+function toBlocks({ topic, cards, coach, cheer }) {
   const blocks = [{ type: 'header', text: { type: 'plain_text', text: `🃏 Cue cards: ${topic}`.slice(0, 150) } },
     { type: 'context', elements: [{ type: 'mrkdwn', text: 'Ready to hold. Screenshot them or keep this chat open. I do not save your notes.' }] }];
   for (const c of cards) blocks.push({ type: 'divider' }, { type: 'section', text: { type: 'mrkdwn', text: `*${c.title}*\n${c.lines.join('\n')}`.slice(0, 2900) } });
-  blocks.push({ type: 'divider' }, { type: 'section', text: { type: 'mrkdwn', text: `*🎤 Coach notes*\n${coach.map(c => '• ' + c).join('\n')}\n\nRehearse once out loud, then say \`breathe\` before you start. You have got this. 💪` } });
+  blocks.push({ type: 'divider' }, { type: 'section', text: { type: 'mrkdwn', text: `*🎤 Coach notes*\n${coach.map(c => '• ' + c).join('\n')}\n\nRehearse once out loud, then say \`breathe\` before you start.${cheer ? '\n\n' + cheerUp.format(cheer) : ''}` } });
   return blocks;
 }
 const ENTER = 'Send me your meeting or presentation notes and I will turn them into cue cards. 🃏 Bullet points are great, one per line, with an optional title on the first line. Say `done` to cancel.\n_Example:_\n`Q3 launch plan`\n`Signups are up 40% since the new onboarding`\n`Support tickets doubled so we need two more agents`\n`I need approval for the hires by Friday`';

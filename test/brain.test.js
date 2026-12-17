@@ -76,3 +76,11 @@ const off = { askOllama: async () => null }; // simulate Ollama down
   r = await bk.respond('namaskara, hegiddira?', {}, boom); assert.strictEqual(r.intent, 'greeting');
   for (const t of ['naanu saayabeku', 'ನನಗೆ ಬದುಕಲು ಇಷ್ಟವಿಲ್ಲ', 'ನಾನು ಸಾಯ್ತೀನಿ']) { r = await bk.respond(t, {}, boom); assert.strictEqual(r.source, 'care', t); assert.ok(/14416/.test(r.text)); }
   console.log('kannada tests passed'); })();
+
+(async () => { const bf = require('../src/brain'); const assert = require('assert');
+  assert.strictEqual(bf.detectLanguage('Eres mi mejor amiga'), 'unsupported');
+  assert.strictEqual(bf.detectLanguage('hola, estoy cansado'), 'unsupported');
+  assert.strictEqual(bf.detectLanguage('hey Amigo, how are you'), 'en'); // the bot's own name is not Spanish
+  let r = await bf.respond('Eres mi mejor amiga', {}, { askOllama: async () => null }); assert.ok(/still learning/i.test(r.text), 'model down: friendly "still learning" instead of an English "say more"');
+  r = await bf.respond('Eres mi mejor amiga', {}, { askOllama: async () => 'Gracias, tú también eres mi amiga. 😊' }); assert.strictEqual(r.source, 'ollama');
+  console.log('foreign latin tests passed'); })();

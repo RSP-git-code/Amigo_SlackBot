@@ -10,11 +10,15 @@ const OTHER_SCRIPT = /[\u0600-\u06FF\u0A00-\u0A7F\u0C80-\u0CFF\u0D00-\u0D7F\u4E0
 const LANG_NAMES = { en: 'English', hi: 'Hindi', hinglish: 'Hinglish', mr: 'Marathi', ta: 'Tamil', te: 'Telugu', kn: 'Kannada', kanglish: 'Kannada (written in English letters)', bn: 'Bengali', gu: 'Gujarati' };
 
 // Returns 'en' | 'hi' | 'hinglish' | 'unsupported'. Devanagari covers Hindi and Marathi (best effort).
+// Common Spanish/French/German/Portuguese/Italian words (Latin letters), so they are not mistaken for English. "amigo" is deliberately absent: it is the bot's name.
+const FOREIGN_LATIN = new Set(['hola','gracias','buenos','buenas','eres','estoy','cansado','cansada','mejor','bonjour','merci','salut','danke','ich','nicht','obrigado','obrigada','ciao','grazie','voce','estou']);
+const looksForeignLatin = text => ((String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z]+/g) || []).some(w => FOREIGN_LATIN.has(w)));
 function detectLanguage(text) {
   const ind = indic.detectIndic(text);
   if (ind) return ind;
   if (OTHER_SCRIPT.test(text)) return 'unsupported';
   if (indic.detectKanglish(text)) return 'kanglish';
+  if (looksForeignLatin(text)) return 'unsupported';
   const words = text.toLowerCase().match(/[a-z]+/g) || [];
   const hitWords = words.filter(w => HINGLISH_WORDS.has(w));
   const strong = hitWords.filter(w => !AMBIG.has(w)).length;
@@ -150,6 +154,6 @@ async function respond(text, user = {}, deps = {}) {
 }
 
 function clearHistory(id) { history.delete(id || 'anon'); }
-async function warmup() { await askOllama('hi', 'en'); }
+async function warmup() { return (await askOllama('hi', 'en')) !== null; }
 const hasBadWord = t => BAD.test(t || '') || /f[\W_]*[u*@v][\W_]*[c*k][\W_]*k/i.test(t || '');
 module.exports = { hasBadWord, clearHistory, warmup, detectLanguage, isDistress, classify, replyIsSafe, templateReply, respond, config };
