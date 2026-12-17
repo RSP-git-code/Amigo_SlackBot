@@ -125,7 +125,7 @@ flowchart TD
 | 1. Slack | The user sends a DM, taps a button, opens App Home or uses `/amigo`. | `src/app.js` |
 | 2. Listen | Bolt receives the event over Socket Mode. Voice clips are turned into text locally (Whisper). | `src/app.js`, `src/voice.js` |
 | 3. Safety first | Distress wording returns a fixed care message with the helpline. Injection, offensive and medical/legal/money requests get a fixed safe reply. The model is never called for these. | `src/brain.js` |
-| 4. Decide | The message is matched to a command (`break`, `vent`, `cheer`, ...), a reminder, or normal chat. Language is detected (script, or English-letter Hindi/Kannada). | `src/commands.js`, `src/indic.js`, `src/remind.js`, `src/vent.js`, `src/cards.js` |
+| 4. Decide | The message is matched to a command (`break`, `vent`, `cheer`, ...), a reminder, or normal chat. Language is detected (script, or English-letter Hindi/Kannada). | `src/commands.js`, `src/indic.js`, `src/remind.js`, `src/vent.js`, `src/cheer.js` |
 | 5. Reply | Non-English and fixed cases use hand-written templates. English chat uses local Ollama, and its reply is checked (empty, too long or unsafe replies fall back to a template). The answer goes back to Slack, with an emoji reaction and, for breaks, scheduled messages, the coffee-maker page and the chat GIF. Optional voice reply uses Kokoro. | `src/brain.js`, `src/reactions.js`, `src/relax.js`, `src/breather.js`, `src/web.js` |
 
 Settings (`config.json`) and the small per-user store (`data/users.json`: nickname, language, reminder count) are read throughout, not in a single phase.

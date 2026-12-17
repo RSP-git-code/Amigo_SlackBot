@@ -19,7 +19,6 @@ Amigo is a Slack application built with Node.js and Slack Bolt in Socket Mode. I
 | Kindness reminders | Reminds users to thank or appreciate a coworker, with an optional starter message. Amigo never contacts the coworker itself. |
 | Vent mode | Offers short, supportive acknowledgements rather than advice. Uses no model, saves no vent notes and ends on `done` or after 30 minutes of inactivity. |
 | Off-desk corner | Offers box breathing, quiet countdowns and an optional five-minute coffee break through Slack and a locally served browser animation. |
-| Meeting cue cards | Converts rough notes into an opening, key points, transitions, likely questions, a closing ask and a calming card, with up to three coaching notes. Rule-based; notes are not saved. |
 | Experimental voice | Transcribes English and Hindi audio locally using Whisper and produces an English spoken reply using Kokoro, alongside a text reply. |
 | User controls | Supports a chosen nickname for Amigo, language preferences, `cancel`, `clear`, `forget`, voice opt-out and typo-tolerant commands. |
 
@@ -41,7 +40,7 @@ The final implementation is not simply the original plan. I changed several aspe
 
 ### Ideas I introduced or expanded
 
-- **Prep buddy and cue cards:** A work friend should be useful before a stressful meeting, not merely remind someone that the meeting exists. I added preparation, calming prompts and a follow-up, as well as rule-based meeting cue cards.
+- **Prep buddy and cheer me up:** A work friend should be useful before a stressful meeting, not merely remind someone that the meeting exists. I added preparation, calming prompts and a follow-up, plus a "cheer me up" that offers a clean joke and a motivation matched to the situation. I tried meeting cue cards too, but removed them because they made Amigo feel like a tool rather than a friend.
 - **Listening without over-responding:** I included contextual emoji reactions and a separate vent mode so Amigo can acknowledge feelings without forcing advice or another lengthy conversation.
 - **Kindness nudges:** I wanted Amigo to encourage positive workplace relationships while leaving the decision to contact another person with the user.
 - **Off-desk breaks:** I added breathing exercises, timers and an optional coffee-themed break instead of games. The objective is to encourage stepping away from the screen, not to create another distracting activity.
