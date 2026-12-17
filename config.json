@@ -1,0 +1,14 @@
+{
+  "language_policy": "any",
+  "ollama_timeout_ms": 15000,
+  "max_reply_chars": 400,
+  "daily_nudge_cap": 40,
+  "model_languages": [
+    "en"
+  ],
+  "voice": true,
+  "break_puns": true,
+  "breather_page": true,
+  "breather_port": 3939,
+  "breather_autoopen": true
+}

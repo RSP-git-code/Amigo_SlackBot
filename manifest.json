@@ -1,0 +1,21 @@
+{
+  "display_information": { "name": "Amigo", "description": "A work friend that listens, speaks your language and nudges you to take breaks." },
+  "features": {
+    "app_home": { "home_tab_enabled": true, "messages_tab_enabled": true, "messages_tab_read_only_enabled": false },
+    "bot_user": { "display_name": "Amigo", "always_online": true },
+    "shortcuts": [
+      { "name": "Take a break", "type": "global", "callback_id": "take_break", "description": "Schedule a gentle break nudge" }
+    ],
+    "slash_commands": [
+      { "command": "/amigo", "description": "Talk to your work friend", "usage_hint": "help | meeting 60 | break 30 | language hindi | call yourself dost", "should_escape": false }
+    ]
+  },
+  "oauth_config": { "scopes": { "bot": ["chat:write", "im:history", "commands", "reactions:write", "files:read", "files:write"] } },
+  "settings": {
+    "event_subscriptions": { "bot_events": ["app_home_opened", "message.im"] },
+    "interactivity": { "is_enabled": true },
+    "org_deploy_enabled": false,
+    "socket_mode_enabled": true,
+    "token_rotation_enabled": false
+  }
+}
