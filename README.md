@@ -169,9 +169,9 @@ The `[ollama] reply rejected by safety/length filter` lines are expected: some t
 
 These are prototype-level observations and development-reported test outcomes, not an independently reproduced benchmark or employee wellbeing study.
 
-### 5.2 Screenshots
+### 5.2 Outputs
 
-Screenshots are shown at full width so the text stays readable. Click an image to open it at full size.
+
 
 #### App Home and feature controls
 
