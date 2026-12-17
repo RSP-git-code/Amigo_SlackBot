@@ -227,6 +227,12 @@ Vent mode listens without advice, then ends with `done`. A request for legal adv
 
 <img src="docs/images/slack-guardrail.png" width="760" alt="Legal advice request redirected to a professional">
 
+#### Forget (privacy control)
+
+`amigo forget` or `/amigo forget` clears the nickname, language and recent conversation memory in one step. Only the user sees the reply.
+
+<img src="docs/images/slack-forget.png" width="760" alt="amigo forget clears nickname, language and conversation, with a fresh start">
+
 #### Experimental voice
 
 Voice clips are transcribed locally. Here a spoken request schedules a break and another starts the breathing exercise.
