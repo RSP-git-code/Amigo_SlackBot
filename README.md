@@ -161,7 +161,9 @@ The working prototype supports multiple Slack surfaces, multilingual text intera
 
 **Automated test output** (`npm test`, all groups passing, including the Kannada tests):
 
-<img src="docs/images/npm-test-1.png" width="420" alt="npm test output: brain, indic, kannada and command parser tests passed"> <img src="docs/images/npm-test-2.png" width="420" alt="npm test output: guardrail, reaction, remind and vent, relax and cue cards, and breather page tests passed">
+<img src="docs/images/npm-test-1.png" width="700" alt="npm test output: brain, indic, kannada and command parser tests passed">
+
+<img src="docs/images/npm-test-2.png" width="700" alt="npm test output: guardrail, reaction, remind and vent, relax and cue cards, and breather page tests passed">
 
 The `[ollama] reply rejected by safety/length filter` lines are expected: some tests feed Amigo deliberately unsafe or over-long model replies to confirm the output filter rejects them and falls back to a template. The `localhost:0` line is the web test starting a temporary server on a random port.
 
@@ -169,21 +171,79 @@ These are prototype-level observations and development-reported test outcomes, n
 
 ### 5.2 Screenshots
 
-<!-- Replace the placeholders below with screenshots from the recorded demo. Suggested Markdown: ![Multilingual chat](docs/images/multilingual-chat.png) -->
+Screenshots are shown at full width so the text stays readable. Click an image to open it at full size.
 
-| Feature | Screenshot |
-| --- | --- |
-| App Home and feature controls | _Screenshot to be added_ |
-| Multilingual conversation and reactions | <img src="docs/images/slack-marathi.png" width="380" alt="Marathi message and reply with a reaction"> <img src="docs/images/slack-spanish.png" width="380" alt="Spanish message answered in Spanish"> |
-| Break reminders | <img src="docs/images/slack-break-reminder.png" width="380" alt="Japanese request for a 1-minute break reminder with a calendar link"> |
-| Prep buddy (heads-up, calm-down, check-in) | <img src="docs/images/slack-prep-buddy.png" width="380" alt="Chinese meeting message and the prep schedule with Google Calendar link"> |
-| Meeting cue cards | _Screenshot to be added_ |
-| Full-screen coffee-maker breather | <img src="docs/images/breather-page-brewing.png" width="360" alt="Coffee maker brewing into a mug on a dark blue page"> <img src="docs/images/breather-page-done.png" width="360" alt="Finished coffee with You have earned it title and countdown"> |
-| Chat GIF (animated) | <img src="assets/latte.gif" width="240" alt="Animated coffee-maker GIF"> <img src="docs/images/chat-gif-brewing.png" width="200" alt="GIF frame while brewing"> <img src="docs/images/chat-gif-done.png" width="200" alt="GIF frame when done"> |
-| Slack modal (coffee-maker text frames) | <img src="docs/images/slack-modal.png" width="520" alt="Slack pop-up window Time for a breather with the text coffee maker"> |
-| Vent mode and safety | <img src="docs/images/slack-vent-1.png" width="380" alt="Vent mode starts and Amigo listens"> <img src="docs/images/slack-vent-2.png" width="380" alt="Amigo ends vent mode and replies to a prep request"> <img src="docs/images/slack-guardrail.png" width="380" alt="Legal advice request redirected to a professional"> |
-| Experimental voice interaction | <img src="docs/images/slack-voice-break.png" width="380" alt="Voice clip transcribed and a break reminder scheduled"> <img src="docs/images/slack-voice-breathing.png" width="380" alt="Voice request starts the breathing exercise"> |
-| Cheer me up | <img src="docs/images/slack-cheer-me-up.png" width="420" alt="Voice request for cheering up gets a joke and a motivation"> |
+#### App Home and feature controls
+
+_Screenshot to be added._ App Home shows the buttons for Breathe, Meeting cue cards and Latte break, plus the voice on/off toggle.
+
+#### Meeting cue cards
+
+_Screenshot to be added._
+
+#### Multilingual conversation and reactions
+
+Marathi and Spanish messages, each answered in the same language, with reactions on the user's message.
+
+<img src="docs/images/slack-marathi.png" width="760" alt="Marathi message and reply with a reaction">
+
+<img src="docs/images/slack-spanish.png" width="760" alt="Spanish message answered in Spanish">
+
+#### Break reminders
+
+A Japanese request for a break in 1 minute, with a Google Calendar link.
+
+<img src="docs/images/slack-break-reminder.png" width="760" alt="Japanese request for a 1-minute break reminder with a calendar link">
+
+#### Prep buddy
+
+A Chinese "meeting at 3pm" message: heads-up, calm-down moment and check-in are scheduled, with a Google Calendar link.
+
+<img src="docs/images/slack-prep-buddy.png" width="760" alt="Chinese meeting message and the prep schedule with Google Calendar link">
+
+#### Full-screen coffee-maker breather
+
+The browser page: coffee brews into a mug, then "You've earned it" with a five-minute countdown. Esc or any key closes it.
+
+<img src="docs/images/breather-page-brewing.png" width="760" alt="Coffee maker brewing into a mug on a dark blue page">
+
+<img src="docs/images/breather-page-done.png" width="760" alt="Finished coffee with the You have earned it title and countdown">
+
+#### Chat GIF
+
+The same scene as an animated GIF in the chat.
+
+<img src="assets/latte.gif" width="420" alt="Animated coffee-maker GIF">
+
+#### Slack modal
+
+The pop-up window that opens when the user accepts a break. It redraws a text coffee maker once a second.
+
+<img src="docs/images/slack-modal.png" width="900" alt="Slack pop-up window Time for a breather with the text coffee maker">
+
+#### Vent mode and safety
+
+Vent mode listens without advice, then ends with `done`. A request for legal advice is redirected to a professional.
+
+<img src="docs/images/slack-vent-1.png" width="760" alt="Vent mode starts and Amigo listens">
+
+<img src="docs/images/slack-vent-2.png" width="760" alt="Amigo ends vent mode and replies to a prep request">
+
+<img src="docs/images/slack-guardrail.png" width="760" alt="Legal advice request redirected to a professional">
+
+#### Experimental voice
+
+Voice clips are transcribed locally. Here a spoken request schedules a break and another starts the breathing exercise.
+
+<img src="docs/images/slack-voice-break.png" width="760" alt="Voice clip transcribed and a break reminder scheduled">
+
+<img src="docs/images/slack-voice-breathing.png" width="760" alt="Voice request starts the breathing exercise">
+
+#### Cheer me up
+
+A spoken "cheer me up" gets a clean joke and a short motivation.
+
+<img src="docs/images/slack-cheer-me-up.png" width="760" alt="Voice request for cheering up gets a joke and a motivation">
 
 ### 5.3 Demo video
 
