@@ -74,14 +74,12 @@ console.log('multilingual break tests passed');
   console.log('kannada command tests passed'); })();
 
 (() => { const assert = require('assert'); const { naturalHelp } = require('../src/commands');
-  let r = naturalHelp('can you make flashcards for my presentation'); assert.strictEqual(r.cards, true);
-  assert.strictEqual(naturalHelp('can you help me prepare for my interview').cards, false); // only explicit flashcard words start the cards flow
   assert.strictEqual(naturalHelp('i need some deep breaths').breathe, true);
-  assert.strictEqual(naturalHelp('flashcards and deep breaths please').cards && naturalHelp('flashcards and deep breaths please').breathe, true);
+  assert.strictEqual(naturalHelp('okay, some deep breath exercise').breathe, true);
   assert.strictEqual(naturalHelp("i can't breathe").breathe, false); // panic wording goes to the safety layer, not a cheerful exercise
   assert.strictEqual(naturalHelp('I am out of breath after the stairs').breathe, false);
-  assert.deepStrictEqual(naturalHelp('how was your day'), { cards: false, breathe: false });
-  assert.strictEqual(naturalHelp('I prepared the presentation yesterday').cards, false);
+  assert.strictEqual(naturalHelp('how was your day').breathe, false);
+  const { parse } = require('../src/commands'); assert.strictEqual(parse('cards', { strict: true }), null, 'no cue-cards command any more');
   console.log('natural help tests passed'); })();
 
 (() => { const assert = require('assert'); const { parse, wantsCheer } = require('../src/commands');

@@ -14,7 +14,6 @@ const relax = require('./relax');
 const breather = require('./breather');
 const web = require('./web');
 const breatherUrl = () => web.urlFor(brain.config.breather_port || 3939, 5);
-const cards = require('./cards');
 const cheer = require('./cheer');
 const voice = require('./voice');
 const voiceOn = uid => brain.config.voice !== false && store.get(uid).voice !== false; // on unless the user (or workspace config) turns it off
@@ -106,6 +105,9 @@ app.message(async ({ message, say, client, context }) => {
     if (!voiceOn(message.user)) return say("Voice is off for you, so I'm text-only. Type to me, or say \`voice on\` if you'd like to talk. 🙂");
     return handleVoiceClip({ message, clip, say, client });
   }
+  // A presentation file sent in a DM: Amigo does not open or review it, it just meets the person where they are.
+  const deck = message.channel_type === 'im' && message.subtype === 'file_share' && !message.bot_id && message.user !== context.botUserId && (message.files || []).find(f => /\.(pptx?|key|pdf|docx?)$/i.test(f.name || ''));
+  if (deck) { if (rateLimited(message.user)) return; return say("Nice, that looks like a big one! 📑 I don't open files, and I'm not a slide reviewer, but I can help you walk in calm. Want a minute of breathing (`breathe`), something to make you smile (`cheer me up`), or a heads-up before it starts? Just tell me when, like \"presentation at 3pm\". 💛"); }
   if (message.channel_type !== 'im' || message.subtype || message.bot_id || !message.text) return;
   console.log('[dm] received, chars=' + message.text.length);
   const rl = rateLimited(message.user);
@@ -160,16 +162,6 @@ async function handleDm({ message, say, client }) {
     if (st.text) await say(st.text);
     return;
   }
-  // Cue-card mode: the next message is treated as meeting notes (unless it is a command or distress).
-  if (user.cardsUntil && user.cardsUntil > Date.now()) {
-    if (vent.DONE.test(message.text)) { store.set(message.user, { cardsUntil: 0 }); return say('No problem, cancelled. 🙂'); }
-    if (brain.isDistress(message.text)) { const d = await brain.respond(message.text, user); return say(d.text); }
-    if (!parse(message.text, { strict: true })) {
-      store.set(message.user, { cardsUntil: 0 });
-      if (await sendCards(client, message.channel, message.text)) return;
-      return say('I need a few short points to work with, one per line (3 or more). Say \`cards\` and try again. 🃏');
-    }
-  }
   if (vent.START.test(message.text)) return execCommand({ cmd: 'vent', arg: message.text }, message.user, client, say, message.channel);
   // Plain-DM shortcuts: "braek 30", "call urself dost", "lang hindi" ...
   const cmdP = parse(message.text, { strict: true });
@@ -181,10 +173,8 @@ async function handleDm({ message, say, client }) {
   }
   // "Cheer me up": a joke plus a motivation that fits the situation (distress never gets a joke).
   if (wantsCheer(message.text) && !brain.isDistress(message.text)) { await say(cheer.format(cheer.make(message.text))); return; }
-  // Plain-language asks for the prep helpers (typed or spoken): "help me prepare, like flashcards", "some deep breaths"
-  { const nh = naturalHelp(message.text);
-    if (nh.cards) { await execCommand({ cmd: 'cards', arg: '' }, message.user, client, say, message.channel); if (nh.breathe) await say('Want a calm-down first? Say \x60breathe\x60 and I will guide you through a minute of breathing. 🌿'); return; }
-    if (nh.breathe) return execCommand({ cmd: 'breathe', arg: '' }, message.user, client, say, message.channel); }
+  // Plain-language ask for the breathing exercise (typed or spoken): "some deep breaths", "I want to calm down"
+  if (naturalHelp(message.text).breathe) return execCommand({ cmd: 'breathe', arg: '' }, message.user, client, say, message.channel);
   // Natural-language break request: "remind me for a break in 30 min", "meeting ke baad break schedule kr dena"
   if (/\b(break|breather)\b/i.test(message.text) && /\b(remind|schedule|nudge|set|kr dena|kar dena|chahiye|please|pls)\b/i.test(message.text)) {
     const mins = parseMinutes(message.text);
@@ -227,7 +217,6 @@ function homeView(userId) {
     { type: 'section', text: { type: 'mrkdwn', text: '*Need a mind-off?* 🌿' } },
     { type: 'actions', elements: [
       { type: 'button', action_id: 'relax_breathe', text: { type: 'plain_text', text: '🌬️ Breathe (1 min)' } },
-      { type: 'button', action_id: 'relax_cards', text: { type: 'plain_text', text: '🃏 Meeting cue cards' } },
       { type: 'button', action_id: 'relax_latte', text: { type: 'plain_text', text: '☕ Latte break' } },
       ] },
     ...voiceBlocks(userId),
@@ -235,7 +224,6 @@ function homeView(userId) {
   ] };
 }
 const refreshHome = (client, userId) => client.views.publish({ user_id: userId, view: homeView(userId) }).catch(e => console.error('home', e.data || e.message));
-app.action('relax_cards', async ({ ack, body, client }) => { await ack(); store.set(body.user.id, { cardsUntil: Date.now() + 10 * 60000 }); await client.chat.postMessage({ channel: body.user.id, text: cards.ENTER }); });
 app.action('relax_latte', async ({ ack, body, client }) => { await ack(); await openBreather(client, { trigger_id: body.trigger_id, uid: body.user.id }); });
 app.action('modal_postpone', async ({ ack, body, client }) => {
   await ack(); const c = breatherCtl.get(body.view.id); if (c) c.stop = true;
@@ -260,7 +248,7 @@ app.action('toggle_voice', async ({ ack, body, client }) => {
 app.event('app_home_opened', async ({ event, client }) => { if (event.tab === 'home') await refreshHome(client, event.user); });
 
 // ---------- /amigo ----------
-const HELP = '*Amigo commands*\n• `/amigo meeting 60`: nudge me for a break after a meeting (minutes)\n• `/amigo break 30`: break reminder in N minutes\n• `/amigo call yourself <nickname>`: rename me (just for you)\n• `language hindi|marathi|tamil|telugu|kannada|kanglish|bengali|gujarati|english|hinglish|auto`\n• `prep board meeting at 3pm` (or just tell me: "I have a presentation at 3pm"): heads-up, calm-down moment and check-in\n• `remind me to send the report at 5pm`: a reminder just for you\n• `remind me to thank Priya tomorrow 10am`: a kindness nudge, sent to you (never to Priya)\n• `voice off` / `voice on`: send me voice clips (English or Hindi only) and I answer out loud too (English)\n• `cheer me up` (or `joke`): a clean joke plus a motivation that fits your situation, e.g. `cheer me up, presentation today`\n• `breathe`: a 1-minute guided breathing exercise\n• `cards`: paste meeting notes, get ready-to-hold cue cards plus coaching notes\n• `esc` (or `postpone 45`): stop a break midway, I move it later and give you a calendar link\n• `latte`: a short latte-art break (I also offer it with break reminders, never push it)\n• `timer 5`: I ping you when the time is up\n• `vent`: I just listen, no advice, until you say `done`\n• `cancel`: remove all my pending reminders\n• `clear`: delete my messages in this chat and reset our conversation\n• `/amigo forget`: clear everything I know about you\n• `/amigo help`: this list';
+const HELP = '*Amigo commands*\n• `/amigo meeting 60`: nudge me for a break after a meeting (minutes)\n• `/amigo break 30`: break reminder in N minutes\n• `/amigo call yourself <nickname>`: rename me (just for you)\n• `language hindi|marathi|tamil|telugu|kannada|kanglish|bengali|gujarati|english|hinglish|auto`\n• `prep board meeting at 3pm` (or just tell me: "I have a presentation at 3pm"): heads-up, calm-down moment and check-in\n• `remind me to send the report at 5pm`: a reminder just for you\n• `remind me to thank Priya tomorrow 10am`: a kindness nudge, sent to you (never to Priya)\n• `voice off` / `voice on`: send me voice clips (English or Hindi only) and I answer out loud too (English)\n• `cheer me up` (or `joke`): a clean joke plus a motivation that fits your situation, e.g. `cheer me up, presentation today`\n• `breathe`: a 1-minute guided breathing exercise\n• `esc` (or `postpone 45`): stop a break midway, I move it later and give you a calendar link\n• `latte`: a short latte-art break (I also offer it with break reminders, never push it)\n• `timer 5`: I ping you when the time is up\n• `vent`: I just listen, no advice, until you say `done`\n• `cancel`: remove all my pending reminders\n• `clear`: delete my messages in this chat and reset our conversation\n• `/amigo forget`: clear everything I know about you\n• `/amigo help`: this list';
 // Delete Amigo's own messages in this DM (chat:write + im:history) and wipe short-term memory.
 async function clearChat(client, channel, uid, say) {
   brain.clearHistory(uid);
@@ -280,7 +268,7 @@ async function clearChat(client, channel, uid, say) {
   } catch (e) { console.error('clear failed', e.data || e.message); await say("I couldn't clear the chat, sorry. Try again in a moment?"); }
 }
 
-// ---- Off-desk corner: breathing, timer, step-away, meeting cue cards (all in the user's DM; no extra scopes) ----
+// ---- Off-desk corner: breathing, timer, step-away, (all in the user's DM; no extra scopes) ----
 const breathing = new Set();
 async function startBreathing(client, uid, channel) {
   const ch = channel && channel.startsWith('D') ? channel : uid;
@@ -329,12 +317,6 @@ async function postponeBreak(client, uid, minutes = 30) {
   const r = await scheduleNudge(client, uid, minutes, 'break');
   return r.ok ? `⏸️ No worries! ${r.msg.replace(/^Done, break reminder/, 'Break moved: reminder')}` : `⏸️ ${r.msg}`;
 }
-async function sendCards(client, channel, text) {
-  const res = cards.buildCards(text);
-  if (!res) return false;
-  await client.chat.postMessage({ channel, text: 'Your meeting cue cards', blocks: cards.toBlocks(res) });
-  return true;
-}
 async function startTimer(client, uid, minutes) {
   if (!Number.isFinite(minutes) || minutes < 1 || minutes > 120) return { ok: false, msg: 'Pick a timer between 1 and 120 minutes, like \`timer 5\`.' };
   if (!store.tryConsumeNudge(uid, brain.config.daily_nudge_cap)) return { ok: false, msg: "That's plenty of timers for today. 🙂" };
@@ -350,12 +332,6 @@ async function execCommand(p, uid, client, say, channel) {
     case 'postpone': { const msg = await postponeBreak(client, uid, p.minutes || 30); await say(msg); refreshHome(client, uid); return; }
     case 'latte': await playLatte(client, uid, channel); return;
     case 'cheer': return say(cheer.format(cheer.make(p.arg || '')));
-    case 'cards': {
-      const ch = channel && channel.startsWith('D') ? channel : uid;
-      if (!p.arg) { store.set(uid, { cardsUntil: Date.now() + 10 * 60000 }); return say(cards.ENTER); }
-      if (!(await sendCards(client, ch, p.arg))) return say('I need a few short points to work with, one per line. Say \`cards\` to see an example. 🃏');
-      return;
-    }
     case 'timer': { if (p.minutes == null) return say('How many minutes? Try `timer 5`.'); const r = await startTimer(client, uid, p.minutes); await say(r.msg); if (r.ok) refreshHome(client, uid); return; }
     case 'voice': {
       if (brain.config.voice === false) return say('Voice is switched off for this workspace.');
@@ -390,7 +366,7 @@ async function execCommand(p, uid, client, say, channel) {
       store.set(uid, { language: p.language.value });
       await say(brain.config.language_policy === 'english_only' ? 'Saved. (This workspace is English-only, so I will reply in English.)' : `Done, language set to *${p.language.word}*. 🙂`); return refreshHome(client, uid);
     }
-    case 'forget': brain.clearHistory(uid); store.set(uid, { nickname: null, language: null, ventUntil: 0, cardsUntil: 0 }); await say('All forgotten: your nickname, language and our recent conversation. Fresh start! 🌱'); return refreshHome(client, uid);
+    case 'forget': brain.clearHistory(uid); store.set(uid, { nickname: null, language: null, ventUntil: 0 }); await say('All forgotten: your nickname, language and our recent conversation. Fresh start! 🌱'); return refreshHome(client, uid);
     default: return say(HELP);
   }
 }

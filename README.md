@@ -24,7 +24,6 @@ Amigo runs on a laptop using Slack Socket Mode and interacts through direct mess
 | Kindness nudges | Remind yourself to appreciate a coworker, without the bot contacting them. | `remind me to thank Priya tomorrow 10am` |
 | Contextual reactions | Acknowledge messages with mood- and context-sensitive emojis. | Send a positive or everyday message. |
 | Off-desk corner | Box breathing, quiet timers and optional coffee-break animation. | `breathe`, `timer 5`, `latte` |
-| Meeting cue cards | Turn **your own** rough notes (at least two points) into structured prompts and coaching notes. Amigo does not invent flashcards from a vague request: if you only ask for them, or send one sentence, it asks for your notes. The cards end with a joke and a motivation that fits your topic. | `cards`, then paste notes |
 | Cheer me up | A clean joke plus a short motivation that fits your situation (presentation, interview, deadline, tired, low day, meeting). Rule-based, no model. | `cheer me up, presentation today`, `joke` |
 | Experimental voice | Local transcription in English or Hindi and spoken replies in English. | Send a voice clip. |
 | Personalisation and controls | Rename Amigo, change language, stop reminders and manage preferences. | `call yourself dost`, `cancel`, `clear`, `forget`, `voice off` |
@@ -46,7 +45,6 @@ Commands are forgiving: small typos (`brk 30`, `lang hindi`), number words (`bre
 | Kindness nudge | `remind me to thank Priya tomorrow 10am` | A reminder to you to appreciate someone. Amigo never messages Priya. |
 | **Vent** | `vent` (or "I need to vent", `/amigo vent`) | Amigo mostly listens: reactions and short "I hear you" lines, no advice, nothing saved. Type `done` to end it (it also ends after 30 quiet minutes). |
 | Breathing exercise | `breathe` (also `relax`, `calm`) | One message that edits itself every 4 seconds: 4 rounds of box breathing. |
-| Meeting cue cards | `cards`, then paste your notes; or `cards: <your notes>` | Needs at least two points of your own: it does not generate flashcards from a vague request or a single sentence (it asks for notes instead). You get an opening line, point cards with bridge phrases, likely questions, the ask, a calm card, coach notes, and a closing joke and motivation matched to your topic. Notes are not saved. |
 | Cheer me up | `cheer me up`, `joke`, `motivate me`, or "cheer me up, I have an interview" | One clean joke and a motivation that fits the situation you mention. Never used when a message sounds like distress. |
 | Quiet timer | `timer 5` | Pings you when the minutes are up. |
 | Coffee break on request | `latte` | The coffee-maker animation in chat. Offered, never forced. |
@@ -58,7 +56,7 @@ Commands are forgiving: small typos (`brk 30`, `lang hindi`), number words (`bre
 | Clean chat | `clear` | Deletes Amigo's messages in this chat and resets the conversation. |
 | Forget me | `/amigo forget` | Clears nickname, language and conversation memory. |
 
-**Without typing.** The **App Home** tab has buttons for *Breathe*, *Meeting cue cards*, *Latte break* and a voice on/off toggle, and the **Take a break** shortcut opens the break window. Break reminders carry their own buttons (Yes, Not now, Postpone, Esc), so you rarely need to type anything.
+**Without typing.** The **App Home** tab has buttons for *Breathe*, *Latte break* and a voice on/off toggle, and the **Take a break** shortcut opens the break window. Break reminders carry their own buttons (Yes, Not now, Postpone, Esc), so you rarely need to type anything.
 
 **Examples in other languages.** `5 நிமிஷம் break` style times work in Tamil, Hindi, Marathi, Telugu, Bengali, Gujarati and Kannada (`5 ನಿಮಿಷ ಬ್ರೇಕ್ ನೆನಪಿಸಿ`, `1 gante break nenapisi`).
 
@@ -118,7 +116,7 @@ A simplified view in five phases. Whatever the message, the safety checks run be
 flowchart TD
     A["1. Slack<br/>DM, App Home, /amigo, buttons"] --> B["2. Listen<br/>Node.js + Bolt (Socket Mode)<br/>voice clip becomes text (Whisper)"]
     B --> C["3. Safety first<br/>distress check, then guardrails<br/>(fixed replies, model never runs)"]
-    C --> D["4. Decide<br/>command, reminder, vent, cards<br/>or chat"]
+    C --> D["4. Decide<br/>command, reminder, vent, cheer<br/>or chat"]
     D --> E["5. Reply<br/>template or local Ollama,<br/>output check, back to Slack"]
 ```
 
@@ -127,7 +125,7 @@ flowchart TD
 | 1. Slack | The user sends a DM, taps a button, opens App Home or uses `/amigo`. | `src/app.js` |
 | 2. Listen | Bolt receives the event over Socket Mode. Voice clips are turned into text locally (Whisper). | `src/app.js`, `src/voice.js` |
 | 3. Safety first | Distress wording returns a fixed care message with the helpline. Injection, offensive and medical/legal/money requests get a fixed safe reply. The model is never called for these. | `src/brain.js` |
-| 4. Decide | The message is matched to a command (`break`, `vent`, `cards`, ...), a reminder, or normal chat. Language is detected (script, or English-letter Hindi/Kannada). | `src/commands.js`, `src/indic.js`, `src/remind.js`, `src/vent.js`, `src/cards.js` |
+| 4. Decide | The message is matched to a command (`break`, `vent`, `cheer`, ...), a reminder, or normal chat. Language is detected (script, or English-letter Hindi/Kannada). | `src/commands.js`, `src/indic.js`, `src/remind.js`, `src/vent.js`, `src/cards.js` |
 | 5. Reply | Non-English and fixed cases use hand-written templates. English chat uses local Ollama, and its reply is checked (empty, too long or unsafe replies fall back to a template). The answer goes back to Slack, with an emoji reaction and, for breaks, scheduled messages, the coffee-maker page and the chat GIF. Optional voice reply uses Kokoro. | `src/brain.js`, `src/reactions.js`, `src/relax.js`, `src/breather.js`, `src/web.js` |
 
 Settings (`config.json`) and the small per-user store (`data/users.json`: nickname, language, reminder count) are read throughout, not in a single phase.
@@ -139,7 +137,7 @@ Settings (`config.json`) and the small per-user store (`data/users.json`: nickna
 | Slack interface | Receives interactions and delivers responses, reactions, modals and reminders. |
 | Safety and routing layer | Applies distress checks and guardrails before model generation; selects feature logic or templates. |
 | Local intelligence layer | Ollama handles eligible English chat; Whisper and Kokoro support optional voice. |
-| Feature layer | Manages reminders, prep buddy, vent mode, cue cards, timers and user controls. |
+| Feature layer | Manages reminders, prep buddy, vent mode, cheer me up, timers and user controls. |
 | Local web and animation layer | Serves the coffee-break browser page and generates the matching chat animation. |
 | Configuration and settings | Controls language policy, model timeouts, reply length, reminder caps and optional features. |
 
@@ -163,7 +161,7 @@ The working prototype supports multiple Slack surfaces, multilingual text intera
 
 <img src="docs/images/npm-test-1.png" width="700" alt="npm test output: brain, indic, kannada and command parser tests passed">
 
-<img src="docs/images/npm-test-2.png" width="700" alt="npm test output: guardrail, reaction, remind and vent, relax and cue cards, and breather page tests passed">
+<img src="docs/images/npm-test-2.png" width="700" alt="npm test output: guardrail, reaction, remind and vent, relax and breather page tests passed">
 
 The `[ollama] reply rejected by safety/length filter` lines are expected: some tests feed Amigo deliberately unsafe or over-long model replies to confirm the output filter rejects them and falls back to a template. The `localhost:0` line is the web test starting a temporary server on a random port.
 
@@ -175,13 +173,9 @@ These are prototype-level observations and development-reported test outcomes, n
 
 #### App Home and feature controls
 
-The Home tab explains what Amigo does and how it treats the user, with one-tap buttons for Breathe, Meeting cue cards and Latte break, and the voice on/off toggle.
+The Home tab explains what Amigo does and how it treats the user, with one-tap buttons for Breathe and Latte break, and the voice on/off toggle.
 
 <img src="docs/images/slack-app-home.png" width="760" alt="Amigo App Home tab with feature buttons and voice toggle">
-
-#### Meeting cue cards
-
-_Screenshot to be added._
 
 #### Multilingual conversation and reactions
 
@@ -253,7 +247,7 @@ A spoken "cheer me up" gets a clean joke and a short motivation.
 
 <!-- Replace the line above with [Watch the Amigo demo](VIDEO_URL). -->
 
-Suggested demonstration flow: open App Home, show multilingual chat, schedule a break, accept or postpone it, open the coffee animation, demonstrate prep buddy and cue cards, show vent mode and voice, and finish with cancellation and privacy controls.
+Suggested demonstration flow: open App Home, show multilingual chat, schedule a break, accept or postpone it, open the coffee animation, demonstrate prep buddy and cheer me up, show vent mode and voice, and finish with cancellation and privacy controls.
 
 ## 6. Installation and Usage
 

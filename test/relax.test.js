@@ -1,4 +1,4 @@
-const assert = require('assert'); const relax = require('../src/relax'); const cards = require('../src/cards'); const { parse } = require('../src/commands');
+const assert = require('assert'); const relax = require('../src/relax'); const { parse } = require('../src/commands');
 (async () => {
   const calls = []; const client = { chat: { postMessage: async o => { calls.push(['post', o.text]); return { ts: '1', channel: o.channel.startsWith('U') ? 'D9' : o.channel }; }, update: async o => { calls.push(['update', o.text]); } }, filesUploadV2: async o => { assert.ok(/^D/.test(o.channel_id), 'upload needs a D... channel id'); calls.push(['upload', o.filename]); } };
   // breathing
@@ -38,19 +38,5 @@ const assert = require('assert'); const relax = require('../src/relax'); const c
   assert.strictEqual(parse('postpone the release', { strict: true }), null);
   assert.ok(relax.timerText(5).includes('5-minute'));
   assert.strictEqual(parse('game', { strict: true }), null); assert.strictEqual(relax.gameMenu, undefined);
-  // cue cards
-  const r = cards.buildCards('Q3 launch plan\n- Signups are up 40% since the new onboarding\n- Support tickets doubled so we need two more agents\n- I need approval for the hires by Friday');
-  assert.strictEqual(r.topic, 'Q3 launch plan'); const titles = r.cards.map(c => c.title).join('|');
-  assert.ok(/Open/.test(titles) && /Point 3 of 3/.test(titles) && /Likely questions/.test(titles) && /Close/.test(titles) && /Calm/.test(titles));
-  assert.ok(r.cards.find(c => /Close/.test(c.title)).lines.join(' ').includes('approval for the hires by Friday'));
-  assert.ok(r.cards.find(c => /questions/.test(c.title)).lines[0].includes('40%'));
-  assert.ok(cards.toBlocks(r).length > 8 && cards.toBlocks(r).every(b => !b.text || b.text.text.length < 3000));
-  assert.ok(/no clear ask|clear ask/i.test(cards.buildCards('Roadmap\nwe shipped login\nwe fixed search bugs\nwe added dark mode').coach.join(' ')));
-  assert.strictEqual(cards.buildCards('hi'), null); assert.strictEqual(cards.buildCards('ok thanks'), null);
-  // routing
-  assert.strictEqual(parse('cards', { strict: true }).cmd, 'cards'); assert.strictEqual(parse('flashcards', { strict: true }).cmd, 'cards');
-  assert.ok(parse('cards: Plan\na b c\nd e f', { strict: true }).arg.includes('\n'));
-  assert.strictEqual(parse('practice makes perfect doesn\'t it', { strict: true }), null);
-  assert.strictEqual(parse('breathe', { strict: true }).cmd, 'breathe'); assert.strictEqual(parse('timer 7', { strict: true }).minutes, 7);
-  console.log('relax + cue cards tests passed');
+  console.log('relax tests passed');
 })().catch(e => { console.error(e); process.exit(1); });

@@ -55,13 +55,10 @@ function parseLanguage(s) {
 // Returns { cmd, arg, minutes?, nickname?, language? } or null.
 // strict=true (plain DMs): only accept clear, short, command-shaped messages to avoid hijacking normal chat.
 function parse(text, { strict = false } = {}) {
-  const cm = text.match(/^\s*(?:\/amigo\s*)?(?:flash\s*cards?|cue\s*cards?|cards?|rehearse|practice)\s*:\s*([\s\S]+)$/i);
-  if (cm) return { cmd: 'cards', arg: cm[1].trim() };
   const words = text.trim().replace(/^\/amigo\s*/i, '').split(/\s+/).filter(Boolean);
   if (!words.length) return { cmd: 'help', arg: '' };
   const w0 = words[0].toLowerCase().replace(/[^a-z]/g, '');
   if (['vent', 'venting', 'rant', 'ranting'].includes(w0)) return strict && words.length > 3 ? null : { cmd: 'vent', arg: words.slice(1).join(' ') };
-  if (['cards', 'flashcards', 'flashcard', 'cuecards', 'cue', 'rehearse', 'practice'].includes(w0) && words.length <= 3) return { cmd: 'cards', arg: '' };
   if (['cheer', 'joke', 'jokes', 'motivate', 'motivation', 'pep'].includes(w0) && words.length <= 5) return { cmd: 'cheer', arg: words.slice(1).join(' ') };
   if (['breathe', 'breathing', 'breath', 'relax', 'calm', 'unwind'].includes(w0) && words.length <= 3) return { cmd: 'breathe', arg: '' };
   if (['esc', 'escape', 'postpone', 'snooze', 'delay', 'reschedule'].includes(w0) && words.length <= 4) { const rest = words.slice(1).join(' '); const m = rest ? parseMinutes(rest) : 30; if (rest && m == null && !/^(it|break|my break|the break|please|pls|now|later)$/i.test(rest)) return null; return { cmd: 'postpone', arg: '', minutes: m == null ? 30 : m }; }
@@ -116,15 +113,13 @@ function parse(text, { strict = false } = {}) {
   if (cmd === 'help') { if (strict && words.length > 2) return null; return { cmd, arg }; }
   return null;
 }
-// Plain-language requests for the two prep helpers: "can you help me prepare, like flashcards", "I need some deep breaths".
-// Returns { cards, breathe } flags (both false if nothing matched). Panic wording ("can't breathe") is left to the safety layer.
+// Plain-language ask for the breathing exercise: "I need some deep breaths", "calm me down". Panic wording ("can't breathe") is left to the safety layer.
 const PANIC_BREATH = /\b(can'?t|cannot|couldn'?t|hard to|trouble|difficulty|short of|out of)\s+(\w+\s+)?breath/i;
 function naturalHelp(text) {
   const t = String(text || '');
-  if (t.length > 300) return { cards: false, breathe: false };
-  const cards = /\b(flash\s*-?cards?|cue\s*-?cards?|note\s*-?cards?)\b/i.test(t); // only when asked for by name; Amigo then asks for the notes
+  if (t.length > 300) return { breathe: false };
   const breathe = !PANIC_BREATH.test(t) && /\b(deep breaths?|breathing( exercise)?s?|breathe|box breathing|calm me down)\b/i.test(t);
-  return { cards, breathe };
+  return { breathe };
 }
 // "cheer me up", "tell me a joke", "I need some motivation": a joke plus a motivation that fits what they said.
 const WANTS_CHEER = /\b(cheer (me )?up|cheer me|tell me a joke|a joke|make me laugh|motivate me|some motivation|need motivation|pep talk|boost my (mood|morale|confidence))\b/i;
