@@ -344,7 +344,7 @@ The separate app-level `connections:write` scope enables Socket Mode. No channel
 
 ## 8. Future Upgradation Ideas
 
-- **Multilingual voice:** Add Hindi and other Indian-language spoken replies and improve accented speech recognition using stronger or multilingual local models.
+- **Multilingual voice:** Add Hindi and other languages spoken replies and improve accented speech recognition using stronger or multilingual local models.
 - **Better conversational intelligence:** Evaluate stronger or fine-tuned models while retaining safety checks and template fallbacks; obtain native-speaker reviews.
 - **Opt-in personalisation:** Introduce user-controlled memory and explicitly subscribed Monday check-ins, with clear opt-out and deletion controls.
 - **Team deployment:** Host the breather page for remote users, support per-user time zones and adopt more robust settings storage.
