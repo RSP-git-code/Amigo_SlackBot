@@ -256,7 +256,7 @@ A spoken "cheer me up" gets a clean joke and a short motivation.
 ### 5.3 Demo video
 
 [Watch the Amigo demo](https://drive.google.com/file/d/1h7v__wk3NWB2Ztts6npOs1B6JAnUKiKc/view?usp=sharing)
-**Demo video:** https://drive.google.com/file/d/1h7v__wk3NWB2Ztts6npOs1B6JAnUKiKc/view?usp=sharing
+
 
 ## 6. Installation and Usage
 
