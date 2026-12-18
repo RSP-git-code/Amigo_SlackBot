@@ -258,10 +258,6 @@ A spoken "cheer me up" gets a clean joke and a short motivation.
 [Watch the Amigo demo](https://drive.google.com/file/d/1h7v__wk3NWB2Ztts6npOs1B6JAnUKiKc/view?usp=sharing)
 **Demo video:** https://drive.google.com/file/d/1h7v__wk3NWB2Ztts6npOs1B6JAnUKiKc/view?usp=sharing
 
-<!-- Replace the line above with [Watch the Amigo demo](VIDEO_URL). -->
-
-Suggested demonstration flow: open App Home, show multilingual chat, schedule a break, accept or postpone it, open the coffee animation, demonstrate prep buddy and cheer me up, show vent mode and voice, and finish with cancellation and privacy controls.
-
 ## 6. Installation and Usage
 
 ### 6.1 Slack application setup
