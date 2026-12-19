@@ -89,3 +89,7 @@ AMIGO_LLM_KEY=<your Hugging Face access token>
 - Only normal chat goes to the model. Distress messages, commands, reminders and the other safety rules run inside the bot first and never reach it.
 - If the provider is down, over its free limit or slow, Amigo falls back to its built-in replies.
 - Messages that do reach the model leave your server. Say so on the privacy page. Free usage is limited, so check your provider's current limits.
+
+## Ollama on a Hugging Face Space
+
+Run Ollama (with the `amigo` model created from `Modelfile`) in a Docker Space, then give the bot its address: `OLLAMA_URL=https://<your-space>.hf.space`. For a private Space also set `OLLAMA_TOKEN` to a Hugging Face token with read access. Set both in the bot host's environment only. Free Spaces sleep when idle and lose their disk on restart, so the first reply after a quiet spell may be slow and the model re-downloads on restart.

@@ -144,7 +144,7 @@ async function askOllama(text, lang, opts = {}) {
   try {
     if (hosted()) return await askHosted([{ role: 'system', content: `${langHint}${who}` }, ...(opts.history || []), { role: 'user', content: text }], ctl);
     const res = await fetch(url, {
-      method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json' },
+      method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', ...(process.env.OLLAMA_TOKEN ? { Authorization: 'Bearer ' + process.env.OLLAMA_TOKEN } : {}) },
       body: JSON.stringify({ model, stream: false, think: false, keep_alive: '30m', options: { temperature: 0.7, num_predict: 120 },
         messages: [{ role: 'system', content: `${langHint}${who}` }, ...(opts.history || []), { role: 'user', content: text }] })
     });
