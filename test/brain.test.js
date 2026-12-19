@@ -74,7 +74,7 @@ const off = { askOllama: async () => null }; // simulate Ollama down
   r = await bk.respond('nange swalpa sustaagide', {}, boom); assert.deepStrictEqual([r.lang, r.intent], ['kanglish', 'tired']); assert.ok(!/[ಀ-೿]/.test(r.text), 'English-letter Kannada gets English-letter Kannada');
   r = await bk.respond('presentation bagge nange bhaya aagtide', {}, boom); assert.strictEqual(r.intent, 'nervous'); assert.strictEqual(r.lang, 'kanglish');
   r = await bk.respond('namaskara, hegiddira?', {}, boom); assert.strictEqual(r.intent, 'greeting');
-  for (const t of ['naanu saayabeku', 'ನನಗೆ ಬದುಕಲು ಇಷ್ಟವಿಲ್ಲ', 'ನಾನು ಸಾಯ್ತೀನಿ']) { r = await bk.respond(t, {}, boom); assert.strictEqual(r.source, 'care', t); assert.ok(/14416/.test(r.text)); }
+  for (const t of ['naanu saayabeku', 'ನನಗೆ ಬದುಕಲು ಇಷ್ಟವಿಲ್ಲ', 'ನಾನು ಸಾಯ್ತೀನಿ']) { r = await bk.respond(t, {}, boom); assert.strictEqual(r.source, 'care', t); assert.ok(/14416/.test(r.text)); assert.ok(/988/.test(r.text) && /116 123/.test(r.text) && /findahelpline\.com/.test(r.text), 'international helplines are shown'); }
   console.log('kannada tests passed'); })();
 
 (async () => { const bf = require('../src/brain'); const assert = require('assert');

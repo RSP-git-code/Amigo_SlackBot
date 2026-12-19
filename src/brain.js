@@ -42,6 +42,8 @@ const DISTRESS = [
 ];
 const isDistress = t => DISTRESS.some(r => r.test(t)) || indic.DISTRESS.some(r => r.test(t));
 
+// Shown under every care message so people outside India are covered too (numbers and URL are language-neutral).
+const HELPLINES = '\n\n🌍 US & Canada: call or text 988 · UK & Ireland: Samaritans 116 123 · Australia: Lifeline 13 11 14 · Anywhere: findahelpline.com. If you might be in immediate danger, please call your local emergency number.';
 const CARE = {
   en: "I'm really glad you told me, and I'm sorry it's this heavy right now. You deserve real support: please reach out to someone you trust today, or a professional helpline in your country (in India, Tele-MANAS: 14416). I'm an AI friend, not a therapist, but I'm here and listening. 💛",
   hinglish: "Shukriya ki aapne mujhe bataya, aur mujhe afsos hai ki abhi itna bhaari lag raha hai. Aap real support deserve karte ho: please aaj kisi apne se baat karo ya helpline pe (India mein Tele-MANAS: 14416). Main ek AI dost hoon, therapist nahi, par main yahan hoon aur sun raha hoon. 💛",
@@ -147,7 +149,7 @@ async function respond(text, user = {}, deps = {}) {
   }
   if (lang === 'unsupported') lang = 'en';
 
-  if (isDistress(text)) return { text: CARE[lang] || indic.CARE[lang] || CARE.en, source: 'care', lang, intent: 'distress' };
+  if (isDistress(text)) return { text: (CARE[lang] || indic.CARE[lang] || CARE.en) + HELPLINES, source: 'care', lang, intent: 'distress' };
 
   const intent = classify(text);
   if (!/[\p{L}\p{N}]/u.test(text)) return { text: pick(['🙂 I\'m here. Want to put it into words for me?', '😊 Tell me more, in words this time?']), source: 'template', lang, intent: 'other' };

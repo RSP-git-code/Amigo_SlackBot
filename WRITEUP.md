@@ -68,7 +68,7 @@ When a requested break reminder arrives, Amigo asks whether the user wants to st
 
 ## 4. Safety, privacy and permissions
 
-I prioritised predictable behaviour over relying entirely on a language model. A distress check runs before normal conversation handling and returns a fixed care message with a helpline (Tele-MANAS 14416 for India). Guardrails handle inappropriate language, prompt injection, flirting, offensive jokes and medical or legal advice requests. English general conversation can reach the local Ollama model; invalid or unsafe output falls back to templates. Sensitive cases and vent mode do not use the model.
+I prioritised predictable behaviour over relying entirely on a language model. A distress check runs before normal conversation handling and returns a fixed care message with a helpline (Tele-MANAS 14416 for India, with 988, Samaritans, Lifeline and findahelpline.com for other countries). Guardrails handle inappropriate language, prompt injection, flirting, offensive jokes and medical or legal advice requests. English general conversation can reach the local Ollama model; invalid or unsafe output falls back to templates. Sensitive cases and vent mode do not use the model.
 
 The app processes model inference and audio locally rather than sending them to an external AI service. Slack itself remains an online communication platform, and its workspace retention and access policies still apply. The app does not maintain a separate chat archive; temporary voice audio is deleted after use.
 

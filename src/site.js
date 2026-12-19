@@ -41,7 +41,7 @@ function landingPage({ feedbackUrl } = {}) {
 <li>It never messages first. It only nudges when you ask it to.</li>
 <li>It only reads direct messages sent to it. No channels, no profile, no calendar.</li>
 <li>It keeps a small settings record (nickname, language, reminder counts), not your chat history. Send <code>forget</code> to clear it.</li></ul>
-<p class="note">Amigo is an experimental AI friend, not a therapist or an emergency service. The care message it shows points to India's Tele-MANAS helpline (14416) and should be adapted for other countries.</p>
+<p class="note">Amigo is an experimental AI friend, not a therapist or an emergency service. The care message it shows lists India's Tele-MANAS (14416), 988 for the US and Canada, Samaritans (116 123) for the UK and Ireland, Lifeline (13 11 14) for Australia, and findahelpline.com for everywhere else.</p>
 <h2>After installing</h2><p>Open <strong>Apps, Amigo</strong> in Slack and send <code>help</code>. The Home tab has the buttons.</p>
 <footer><a href="/privacy">Privacy</a> · Free, open source prototype</footer>`);
 }

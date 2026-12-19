@@ -341,7 +341,7 @@ To run your own always-on copy, including the public **Add to Slack** page, see 
 
 | Area | Current limitation |
 | --- | --- |
-| Safety | Phrase-based distress detection can miss unusual wording. Amigo is not a therapist or emergency service. The configured distress response uses Tele-MANAS 14416 for India. |
+| Safety | Phrase-based distress detection can miss unusual wording. Amigo is not a therapist or emergency service. The distress response shows Tele-MANAS 14416 for India plus 988 (US and Canada), Samaritans 116 123 (UK and Ireland), Lifeline 13 11 14 (Australia) and findahelpline.com for everywhere else. |
 | Text language coverage | Indian-language templates need native-speaker review; other languages may be slow or imperfect. |
 | Local model performance | CPU limitations constrain model size, speed and conversational quality. |
 | Voice | English/Hindi input only, English speech output only, 10–30 second response times and possible transcription errors. |
