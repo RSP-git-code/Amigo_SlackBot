@@ -113,6 +113,27 @@ function replyIsSafe(text) {
 }
 
 const history = new Map(); // in-memory, last few turns per user (not persisted)
+// Optional hosted model (OpenAI-style chat endpoint, e.g. Hugging Face's router). Off unless
+// AMIGO_LLM_URL + AMIGO_LLM_KEY + AMIGO_LLM_MODEL are all set; the key lives only in the environment.
+const SYSTEM_PROMPT = `You are Amigo, a warm, friendly work friend chatting with a colleague on Slack.
+Rules:
+- Reply in 1 to 3 short sentences. Ask at most one question. Never lecture.
+- Light, common slang is fine ("yaar", "no worries"). Never swear, flirt, or joke about religion, politics, caste, gender or regions.
+- If the user swears or vents, stay calm and kind.
+- You are not a therapist. If someone seems in real distress, respond with care and gently suggest talking to someone they trust or a professional.
+- Sound like a real friend texting, not an assistant: casual, specific to what they said, no lists, no "How can I assist you". React first, ask second.
+- Never offer jokes unprompted; never explain what you are unless asked.
+- Do not give medical, legal or financial advice. Do not claim to be human.`;
+const hosted = () => !!(process.env.AMIGO_LLM_URL && process.env.AMIGO_LLM_KEY && process.env.AMIGO_LLM_MODEL);
+async function askHosted(msgs, ctl) {
+  const res = await fetch(process.env.AMIGO_LLM_URL, {
+    method: 'POST', signal: ctl.signal,
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.AMIGO_LLM_KEY },
+    body: JSON.stringify({ model: process.env.AMIGO_LLM_MODEL, stream: false, temperature: 0.7, max_tokens: 120, messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...msgs] })
+  });
+  if (!res.ok) { console.warn('[llm] http', res.status); return null; }
+  return ((await res.json()).choices?.[0]?.message?.content || '').trim();
+}
 async function askOllama(text, lang, opts = {}) {
   const url = (process.env.OLLAMA_URL || 'http://localhost:11434') + '/api/chat';
   const model = process.env.OLLAMA_MODEL || 'amigo';
@@ -121,6 +142,7 @@ async function askOllama(text, lang, opts = {}) {
   const langHint = (lang === 'en' || lang === 'unsupported') ? (config.language_policy === 'english_only' ? 'Reply in English.' : 'Reply in the same language the user wrote in (English if unsure).') : `Reply in ${LANG_NAMES[lang]}${lang === 'hinglish' ? ' (Hindi written in Latin letters)' : ''}.`;
   const who = opts.nickname ? ` The user has nicknamed you "${opts.nickname}"; you may use it when referring to yourself.` : '';
   try {
+    if (hosted()) return await askHosted([{ role: 'system', content: `${langHint}${who}` }, ...(opts.history || []), { role: 'user', content: text }], ctl);
     const res = await fetch(url, {
       method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ model, stream: false, think: false, keep_alive: '30m', options: { temperature: 0.7, num_predict: 120 },
@@ -128,7 +150,7 @@ async function askOllama(text, lang, opts = {}) {
     });
     if (!res.ok) { console.warn('[ollama] http', res.status); return null; }
     return ((await res.json()).message?.content || '').trim();
-  } catch (e) { console.warn('[ollama] failed:', e.name === 'AbortError' ? 'timeout' : e.message); return null; } finally { clearTimeout(timer); }
+  } catch (e) { console.warn('[llm] failed:', e.name === 'AbortError' ? 'timeout' : e.message); return null; } finally { clearTimeout(timer); }
 }
 
 // Main entry. Returns { text, source: 'care'|'ollama'|'template', lang, intent }.

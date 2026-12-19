@@ -75,3 +75,17 @@ These environment variables override `config.json`: `AMIGO_VOICE=false` (heavy a
 - **Tokens are stored on your server.** Each workspace's bot token is kept in `installations.json` inside the data volume (file mode 600). Protect the machine, back up carefully, and keep `.env` out of git. If a workspace removes the app, its token is deleted automatically.
 - **Capacity.** One process, one small CPU model and one JSON file suit a handful of testers. Several people chatting at once will queue behind the model (each English reply can take several seconds on CPU), so expect slowness and treat the daily cap as protection.
 - **Rotate secrets** (client secret, app token) if they are ever exposed, and use new ones on the server rather than your laptop's.
+
+## Hosted model instead of Ollama (small servers)
+
+If the host has under 4 GB of RAM (for example a 512 MB Render Starter service), skip Ollama and point Amigo at a hosted chat model. Set all three in the host's environment (never in the repo):
+
+```
+AMIGO_LLM_URL=https://router.huggingface.co/v1/chat/completions
+AMIGO_LLM_MODEL=<a chat model your Hugging Face account can use>
+AMIGO_LLM_KEY=<your Hugging Face access token>
+```
+
+- Only normal chat goes to the model. Distress messages, commands, reminders and the other safety rules run inside the bot first and never reach it.
+- If the provider is down, over its free limit or slow, Amigo falls back to its built-in replies.
+- Messages that do reach the model leave your server. Say so on the privacy page. Free usage is limited, so check your provider's current limits.
