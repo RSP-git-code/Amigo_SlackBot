@@ -5,7 +5,7 @@
   "main": "src/app.js",
   "scripts": {
     "start": "node src/app.js",
-    "test": "node test/brain.test.js && node test/commands.test.js && node test/guardrails.test.js && node test/reactions.test.js && node test/remind.test.js && node test/relax.test.js && node test/cheer.test.js && node test/deploy.test.js && node test/site.test.js && node test/web.test.js && node test/llm.test.js"
+    "test": "node test/brain.test.js && node test/commands.test.js && node test/guardrails.test.js && node test/reactions.test.js && node test/remind.test.js && node test/relax.test.js && node test/cheer.test.js && node test/deploy.test.js && node test/site.test.js && node test/web.test.js"
   },
   "engines": {
     "node": ">=18"
