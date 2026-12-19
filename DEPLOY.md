@@ -93,3 +93,5 @@ AMIGO_LLM_KEY=<your Hugging Face access token>
 ## Ollama on a Hugging Face Space
 
 Run Ollama (with the `amigo` model created from `Modelfile`) in a Docker Space, then give the bot its address: `OLLAMA_URL=https://<your-space>.hf.space`. For a private Space also set `OLLAMA_TOKEN` to a Hugging Face token with read access. Set both in the bot host's environment only. Free Spaces sleep when idle and lose their disk on restart, so the first reply after a quiet spell may be slow and the model re-downloads on restart.
+
+**Cost guard:** hosted-model calls are limited per user (`AMIGO_LLM_USER_CAP`, default 30/day) and overall (`AMIGO_LLM_DAILY_CAP`, default 200/day); past a limit Amigo uses its built-in replies. Counters live in memory, so a restart resets them. Don't add a payment method to the provider account unless you also set a hard spending limit there.
