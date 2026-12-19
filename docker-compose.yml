@@ -1,0 +1,48 @@
+# Amigo for shared testing: the bot plus a local Ollama model, on one machine.
+#   1. cp .env.example .env   and fill in SLACK_BOT_TOKEN and SLACK_APP_TOKEN (never commit .env)
+#   2. docker compose up -d --build
+# Voice and the full-screen page are switched off here: they only make sense on the laptop running Amigo.
+services:
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  ollama-init:            # one-time: downloads llama3.2:3b (about 2 GB) and creates the "amigo" model from the Modelfile
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    volumes:
+      - ./Modelfile:/Modelfile:ro
+    entrypoint: ["/bin/sh", "-c", "ollama pull llama3.2:3b && ollama create amigo -f /Modelfile"]
+    restart: "no"
+
+  amigo:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      ollama:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: amigo
+      AMIGO_VOICE: "false"
+      AMIGO_BREATHER_PAGE: "false"
+      AMIGO_BREATHER_AUTOOPEN: "false"
+      AMIGO_DAILY_CAP: "10"
+    volumes:
+      - amigo-data:/app/data
+
+volumes:
+  ollama:
+  amigo-data:

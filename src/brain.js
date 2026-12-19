@@ -3,6 +3,13 @@ const fs = require('fs');
 const path = require('path');
 const indic = require('./indic');
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8'));
+// Deployment overrides (hosted/Docker): environment variables win over config.json, so the same image works for a demo laptop and a shared server.
+{ const on = v => !/^\s*(0|false|no|off)\s*$/i.test(v), e = process.env;
+  if (e.AMIGO_VOICE != null) config.voice = on(e.AMIGO_VOICE);
+  if (e.AMIGO_BREATHER_PAGE != null) config.breather_page = on(e.AMIGO_BREATHER_PAGE);
+  if (e.AMIGO_BREATHER_AUTOOPEN != null) config.breather_autoopen = on(e.AMIGO_BREATHER_AUTOOPEN);
+  if (e.AMIGO_LANGUAGE_POLICY) config.language_policy = e.AMIGO_LANGUAGE_POLICY === 'english_only' ? 'english_only' : 'any';
+  if (/^\d+$/.test(e.AMIGO_DAILY_CAP || '')) config.daily_nudge_cap = parseInt(e.AMIGO_DAILY_CAP, 10); }
 
 const HINGLISH_WORDS = new Set(['yaar','kya','hai','hain','nahi','nahin','bohot','bahut','kal','aaj','mujhe','mera','meri','main','tum','tu','accha','acha','thoda','bhai','kyun','kaise','thak','thaka','thak gaya','dost','kaam','ho','raha','rahi','gaya','gayi','toh','abhi','chal','chalo','bas','matlab','samajh','pareshan','mast','badhiya','shukriya','dhanyavaad','ye','yeh','ke','ki','ka','baad','ek','kr','kar','karna','dena','do','bhukh','bhook','lagi','lagta','lag','chahiye','mat','kuch','sab','phir','wala','wali','ahe','aahe','jaste','jast','khup','khoop','mala','nako','kay','nahiye']);
 const AMBIG = new Set(['main','do','ho','tu','ki','ka','ke','ek','kar','bas','lag','mat','chal','sab','wala','wali','phir','toh','ye','kal','bhai','dost','abhi','matlab']);

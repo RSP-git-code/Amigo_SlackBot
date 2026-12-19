@@ -325,6 +325,17 @@ Model timeout and maximum reply length are also configurable in `config.json`.
 
 The separate app-level `connections:write` scope enables Socket Mode. No channel history, user/profile read scopes or calendar permissions are requested. Voice audio is deleted after processing, and Amigo does not maintain a separate chat archive. Slack's own retention and workspace access policies still apply.
 
+### 6.5 Try Amigo and share feedback
+
+Want to test it? Join the demo workspace, open **Apps, Amigo**, send `help`, and try the commands above.
+
+- **Join the demo workspace:** _[add the Slack invite link here]_
+- **Feedback form (2 minutes):** _[add the Google Form link here]_
+
+Amigo is an experimental AI friend, not a therapist or an emergency service. It reads only the messages you send it, keeps a small settings file (nickname, language, reminder counts) and not your chat history, and `forget` clears it. Slack workspace admins may still be able to see DMs under Slack's own rules.
+
+To run your own always-on copy, for example on a small server, see [DEPLOY.md](DEPLOY.md). It covers Docker Compose (bot plus local model), a bot-only setup and a no-Docker option.
+
 ## 7. Limitations
 
 | Area | Current limitation |

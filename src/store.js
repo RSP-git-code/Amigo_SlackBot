@@ -1,7 +1,7 @@
 // Tiny JSON store for per-user settings (prototype-grade; see README assumptions).
 const fs = require('fs');
 const path = require('path');
-const FILE = path.join(__dirname, '..', 'data', 'users.json');
+const FILE = path.join(process.env.AMIGO_DATA_DIR || path.join(__dirname, '..', 'data'), 'users.json'); // AMIGO_DATA_DIR: a mounted volume when hosted
 let db = {};
 try { db = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch {}
 const save = () => { fs.mkdirSync(path.dirname(FILE), { recursive: true }); fs.writeFileSync(FILE, JSON.stringify(db, null, 2)); };

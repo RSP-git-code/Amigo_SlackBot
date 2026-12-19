@@ -1,0 +1,12 @@
+node_modules
+data
+.env
+.git
+docs
+test
+test-audio
+audio_chat_testcase
+*.md
+*.docx
+*.pdf
+*.txt
