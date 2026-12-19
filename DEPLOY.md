@@ -96,7 +96,7 @@ AMIGO_LLM_KEY=<your Hugging Face access token>
 
 1. Push this repo to GitHub first (the Space downloads `main`). Fork it and set `AMIGO_REPO_TAR` if you use another repo.
 2. On huggingface.co create a Space: SDK **Gradio**, **Blank**, free **CPU basic**, visibility as you like.
-3. Upload the four files in `hf-space/` (`app.py`, `requirements.txt`, `packages.txt`, `README.md`) and `Modelfile` is not needed there (the app uses the repo's copy).
+3. Upload the four files in `hf-space/` (`app.py`, `requirements.txt`, `packages.txt`, `README.md`). The `Modelfile` comes from the repo download.
 4. In the Space's **Settings → Variables and secrets** add the secrets `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN` (optional: `AMIGO_FEEDBACK_URL`).
 5. Open the Space; the status box moves through downloading, model download and "bot running". The first start takes several minutes.
 
