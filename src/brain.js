@@ -141,7 +141,7 @@ async function askHosted(msgs, ctl) {
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.AMIGO_LLM_KEY },
     body: JSON.stringify({ model: process.env.AMIGO_LLM_MODEL, stream: false, temperature: 0.7, max_tokens: 120, messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...msgs] })
   });
-  if (!res.ok) { const why = (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200); console.warn('[llm] http', res.status, why); return null; }
+  if (!res.ok) { const why = (await (res.text ? res.text() : '').catch?.(() => '') ?? '').replace(/\s+/g, ' ').slice(0, 200); console.warn('[llm] http', res.status, why); return null; }
   return ((await res.json()).choices?.[0]?.message?.content || '').trim();
 }
 async function askOllama(text, lang, opts = {}) {
