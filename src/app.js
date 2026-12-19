@@ -22,7 +22,7 @@ const voiceOn = uid => brain.config.voice !== false && store.get(uid).voice !== 
 // workspace gets its own token through OAuth (set SLACK_CLIENT_ID, SLACK_CLIENT_SECRET, SLACK_STATE_SECRET). Socket Mode works in both.
 const site = require('./site');
 const dataDir = process.env.AMIGO_DATA_DIR || path.join(__dirname, '..', 'data');
-const SCOPES = ['chat:write', 'im:history', 'commands', 'reactions:write', ...(brain.config.voice !== false ? ['files:read', 'files:write'] : [])];
+const SCOPES = ['chat:write', 'im:history', 'commands', 'reactions:write', 'files:write', ...(brain.config.voice !== false ? ['files:read'] : [])]; // files:write also sends the latte animation
 const { distributed, feedbackUrl, installs, options } = site.appOptions(process.env, { scopes: SCOPES, dataDir });
 const app = new App(options);
 // When a workspace removes Amigo (or its token is revoked), forget that workspace's token.

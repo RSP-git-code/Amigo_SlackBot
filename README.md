@@ -321,7 +321,7 @@ Model timeout and maximum reply length are also configurable in `config.json`.
 | `commands` | Support `/amigo`, shortcuts and modals. |
 | `reactions:write` | React to the user's own messages, except in sensitive cases. |
 | `files:read` | Download voice clips sent to Amigo for local transcription. |
-| `files:write` | Send spoken replies as audio attachments. |
+| `files:write` | Send the break animation in chat, and spoken replies as audio attachments. |
 
 The separate app-level `connections:write` scope enables Socket Mode. No channel history, user/profile read scopes or calendar permissions are requested. Voice audio is deleted after processing, and Amigo does not maintain a separate chat archive. Slack's own retention and workspace access policies still apply.
 
