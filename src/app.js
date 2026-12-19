@@ -414,7 +414,7 @@ app.error(async e => console.error('bolt error', e?.message || e));
 (async () => {
   if (distributed ? !process.env.SLACK_APP_TOKEN : (!process.env.SLACK_BOT_TOKEN || !process.env.SLACK_APP_TOKEN)) { console.error(distributed ? 'Missing SLACK_APP_TOKEN in .env' : 'Missing SLACK_BOT_TOKEN / SLACK_APP_TOKEN in .env'); process.exit(1); }
   await app.start();
-  brain.warmup().then(ok => console.log(ok ? '[ollama] warmed up' : '[ollama] NOT reachable: start Ollama (ollama serve) or English chat falls back to short canned replies'));
+  brain.warmup().then(ok => console.log(ok === null ? '[model] off: using built-in replies (no Ollama needed)' : ok ? '[ollama] warmed up' : '[ollama] NOT reachable: start Ollama (ollama serve) or English chat falls back to short canned replies'));
   if (brain.config.voice !== false) voice.warmup();
   if (brain.config.breather_page !== false) { web.start(brain.config.breather_port || 3939); breather.setPageUrl(breatherUrl()); }
   console.log('⚡ Amigo is running (Socket Mode' + (distributed ? ', public install on port ' + (parseInt(process.env.PORT, 10) || 3000) : ', single workspace') + '). Language policy:', brain.config.language_policy);

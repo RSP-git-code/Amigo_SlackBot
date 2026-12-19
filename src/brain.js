@@ -112,8 +112,10 @@ function replyIsSafe(text) {
   return !BAD.test(text);
 }
 
+const modelOff = () => /^(off|none|false|0)$/i.test(process.env.AMIGO_MODEL || '');
 const history = new Map(); // in-memory, last few turns per user (not persisted)
 async function askOllama(text, lang, opts = {}) {
+  if (modelOff()) return null; // AMIGO_MODEL=off: no model, built-in replies only
   const url = (process.env.OLLAMA_URL || 'http://localhost:11434') + '/api/chat';
   const model = process.env.OLLAMA_MODEL || 'amigo';
   const ctl = new AbortController();
@@ -161,6 +163,6 @@ async function respond(text, user = {}, deps = {}) {
 }
 
 function clearHistory(id) { history.delete(id || 'anon'); }
-async function warmup() { return (await askOllama('hi', 'en')) !== null; }
+async function warmup() { if (modelOff()) return null; return (await askOllama('hi', 'en')) !== null; }
 const hasBadWord = t => BAD.test(t || '') || /f[\W_]*[u*@v][\W_]*[c*k][\W_]*k/i.test(t || '');
 module.exports = { hasBadWord, clearHistory, warmup, detectLanguage, isDistress, classify, replyIsSafe, templateReply, respond, config };

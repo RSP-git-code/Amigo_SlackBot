@@ -6,4 +6,5 @@ assert.strictEqual(c.voice, false); assert.strictEqual(c.breather_page, false); 
 c = cfg({ AMIGO_VOICE: 'true', AMIGO_DAILY_CAP: 'lots' }); assert.strictEqual(c.voice, true); assert.strictEqual(c.daily_nudge_cap, require('../config.json').daily_nudge_cap, 'a bad cap value is ignored');
 const os = require('os'), fs = require('fs'); const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'amigo-'));
 run({ AMIGO_DATA_DIR: dir }, "require('./src/store').set('U1',{nickname:'x'})"); assert.ok(fs.existsSync(path.join(dir, 'users.json')), 'data goes to AMIGO_DATA_DIR');
+run({ AMIGO_MODEL: 'off' }, "require('./src/brain').respond('how is the weather going on your side',{}).then(r=>{ if (r.source!=='template') process.exit(3); })");
 console.log('deploy config tests passed');
