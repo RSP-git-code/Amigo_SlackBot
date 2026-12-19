@@ -8,5 +8,6 @@ COPY assets ./assets
 COPY config.json ./
 RUN mkdir -p /app/data && chown -R node:node /app
 ENV NODE_ENV=production AMIGO_DATA_DIR=/app/data
+EXPOSE 3000
 USER node
 CMD ["node", "src/app.js"]

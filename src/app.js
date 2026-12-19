@@ -18,7 +18,18 @@ const cheer = require('./cheer');
 const voice = require('./voice');
 const voiceOn = uid => brain.config.voice !== false && store.get(uid).voice !== false; // on unless the user (or workspace config) turns it off
 
-const app = new App({ token: process.env.SLACK_BOT_TOKEN, appToken: process.env.SLACK_APP_TOKEN, socketMode: true });
+// Two ways to run: (1) one workspace, with a bot token in .env (default); (2) public distribution, where anyone can "Add to Slack" and each
+// workspace gets its own token through OAuth (set SLACK_CLIENT_ID, SLACK_CLIENT_SECRET, SLACK_STATE_SECRET). Socket Mode works in both.
+const site = require('./site');
+const dataDir = process.env.AMIGO_DATA_DIR || path.join(__dirname, '..', 'data');
+const SCOPES = ['chat:write', 'im:history', 'commands', 'reactions:write', ...(brain.config.voice !== false ? ['files:read', 'files:write'] : [])];
+const { distributed, feedbackUrl, installs, options } = site.appOptions(process.env, { scopes: SCOPES, dataDir });
+const app = new App(options);
+// When a workspace removes Amigo (or its token is revoked), forget that workspace's token.
+if (distributed) {
+  const gone = async ({ body }) => { await installs.deleteInstallation({ teamId: body.team_id, enterpriseId: body.enterprise_id, isEnterpriseInstall: !!body.is_enterprise_install }).catch(() => {}); console.log('[install] workspace token removed'); };
+  app.event('app_uninstalled', gone); app.event('tokens_revoked', gone);
+}
 
 const NUDGES = [
   'Stretch your shoulders, sip some water, look away from the screen for 2 minutes. 🧘',
@@ -129,7 +140,7 @@ async function handleVoiceClip({ message, clip, say, client }) {
   const note = await client.chat.postMessage({ channel: message.channel, text: '_Listening…_ 🎧' }).catch(() => null);
   let text = '', unsupported = false;
   try {
-    const res = await fetch(url, { headers: { Authorization: 'Bearer ' + process.env.SLACK_BOT_TOKEN } });
+    const res = await fetch(url, { headers: { Authorization: 'Bearer ' + (client.token || process.env.SLACK_BOT_TOKEN) } });
     if (!res.ok || /text\/html/.test(res.headers.get('content-type') || '')) throw new Error('download blocked (files:read scope?)');
     const t = await voice.transcribeFull(Buffer.from(await res.arrayBuffer()));
     if (t.text && !voice.SUPPORTED.includes(t.language)) { unsupported = true; console.log('[voice] unsupported language:', t.language); } else text = t.text;
@@ -220,6 +231,7 @@ function homeView(userId) {
       { type: 'button', action_id: 'relax_latte', text: { type: 'plain_text', text: '☕ Latte break' } },
       ] },
     ...voiceBlocks(userId),
+    ...(feedbackUrl ? [{ type: 'actions', elements: [{ type: 'button', action_id: 'feedback_link', url: feedbackUrl, text: { type: 'plain_text', text: '💬 Give feedback' } }] }] : []),
     { type: 'context', elements: [{ type: 'mrkdwn', text: "I'm an AI friend, not a therapist. If things feel heavy, please talk to someone you trust or a professional." }] }
   ] };
 }
@@ -245,6 +257,7 @@ app.action('toggle_voice', async ({ ack, body, client }) => {
   store.set(body.user.id, { voice: !voiceOn(body.user.id) });
   await refreshHome(client, body.user.id);
 });
+app.action('feedback_link', async ({ ack }) => { await ack(); }); // link button: Slack opens the URL itself
 app.event('app_home_opened', async ({ event, client }) => { if (event.tab === 'home') await refreshHome(client, event.user); });
 
 // ---------- /amigo ----------
@@ -399,10 +412,10 @@ app.view('break_modal', async ({ view, body, ack, client }) => {
 process.on('unhandledRejection', e => console.error('unhandledRejection', e?.data || e?.message || e));
 app.error(async e => console.error('bolt error', e?.message || e));
 (async () => {
-  if (!process.env.SLACK_BOT_TOKEN || !process.env.SLACK_APP_TOKEN) { console.error('Missing SLACK_BOT_TOKEN / SLACK_APP_TOKEN in .env'); process.exit(1); }
+  if (distributed ? !process.env.SLACK_APP_TOKEN : (!process.env.SLACK_BOT_TOKEN || !process.env.SLACK_APP_TOKEN)) { console.error(distributed ? 'Missing SLACK_APP_TOKEN in .env' : 'Missing SLACK_BOT_TOKEN / SLACK_APP_TOKEN in .env'); process.exit(1); }
   await app.start();
   brain.warmup().then(ok => console.log(ok ? '[ollama] warmed up' : '[ollama] NOT reachable: start Ollama (ollama serve) or English chat falls back to short canned replies'));
   if (brain.config.voice !== false) voice.warmup();
   if (brain.config.breather_page !== false) { web.start(brain.config.breather_port || 3939); breather.setPageUrl(breatherUrl()); }
-  console.log('⚡ Amigo is running (Socket Mode). Language policy:', brain.config.language_policy);
+  console.log('⚡ Amigo is running (Socket Mode' + (distributed ? ', public install on port ' + (parseInt(process.env.PORT, 10) || 3000) : ', single workspace') + '). Language policy:', brain.config.language_policy);
 })();

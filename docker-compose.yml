@@ -2,6 +2,8 @@
 #   1. cp .env.example .env   and fill in SLACK_BOT_TOKEN and SLACK_APP_TOKEN (never commit .env)
 #   2. docker compose up -d --build
 # Voice and the full-screen page are switched off here: they only make sense on the laptop running Amigo.
+#   Public "Add to Slack" install (anyone can try it): also set SLACK_CLIENT_ID, SLACK_CLIENT_SECRET, SLACK_STATE_SECRET,
+#   AMIGO_DOMAIN and AMIGO_FEEDBACK_URL in .env, then:  docker compose --profile public up -d --build   (see DEPLOY.md)
 services:
   ollama:
     image: ollama/ollama:latest
@@ -40,9 +42,26 @@ services:
       AMIGO_BREATHER_PAGE: "false"
       AMIGO_BREATHER_AUTOOPEN: "false"
       AMIGO_DAILY_CAP: "10"
+      PORT: "3000"
     volumes:
       - amigo-data:/app/data
 
+  caddy:                  # public mode only: HTTPS in front of the install page
+    image: caddy:2
+    profiles: ["public"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      AMIGO_DOMAIN: ${AMIGO_DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - amigo
+
 volumes:
+  caddy-data:
   ollama:
   amigo-data:

@@ -1,0 +1,5 @@
+# Automatic HTTPS for the public install page. Set AMIGO_DOMAIN (for example amigo.example.com) and point its DNS at this machine.
+{$AMIGO_DOMAIN} {
+	encode gzip
+	reverse_proxy amigo:3000
+}

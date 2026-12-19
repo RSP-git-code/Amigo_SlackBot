@@ -327,14 +327,15 @@ The separate app-level `connections:write` scope enables Socket Mode. No channel
 
 ### 6.5 Try Amigo and share feedback
 
-Want to test it? Join the demo workspace, open **Apps, Amigo**, send `help`, and try the commands above.
+Anyone with a Slack workspace can try Amigo:
 
-- **Join the demo workspace:** _[add the Slack invite link here]_
-- **Feedback form (2 minutes):** _[add the Google Form link here]_
+1. **Add Amigo to Slack:** _[add the public install page link here]_ (the page has an **Add to Slack** button).
+2. Open **Apps, Amigo** in Slack, send `help`, and use the Home tab buttons.
+3. **Give feedback (2 minutes):** _[add the Google Form link here]_. The same link is on the install page, in Amigo's welcome message and on its Home tab.
 
-Amigo is an experimental AI friend, not a therapist or an emergency service. It reads only the messages you send it, keeps a small settings file (nickname, language, reminder counts) and not your chat history, and `forget` clears it. Slack workspace admins may still be able to see DMs under Slack's own rules.
+Amigo is an experimental AI friend, not a therapist or an emergency service. It reads only the messages you send it, keeps a small settings file (nickname, language, reminder counts) and not your chat history, and `forget` clears it. Slack workspace admins may still be able to see DMs under Slack's own rules. The install page links to a privacy page.
 
-To run your own always-on copy, for example on a small server, see [DEPLOY.md](DEPLOY.md). It covers Docker Compose (bot plus local model), a bot-only setup and a no-Docker option.
+To run your own always-on copy, including the public **Add to Slack** page, see [DEPLOY.md](DEPLOY.md).
 
 ## 7. Limitations
 

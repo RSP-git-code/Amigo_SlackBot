@@ -1,80 +1,77 @@
-# Deploying Amigo so other people can test it
+# Deploying Amigo so anyone can try it
 
-Amigo is a Slack bot that connects out to Slack (Socket Mode), so it needs **no public URL and no open ports**. "Deploying" just means running it on a machine that stays on.
+Goal: a public page with an **Add to Slack** button. Anyone with a Slack workspace clicks it, approves Amigo, and gets it in their own workspace, with a feedback link on the page, in the welcome DM and on Amigo's Home tab. This works like an app install page, not like a store listing: Slack does not allow Socket Mode apps in the Slack Marketplace ([Slack docs](https://docs.slack.dev/app-management/distribution/)), but they can be distributed to other workspaces through OAuth.
 
-## How testers will use it
-
-The simplest way is to let testers into the workspace where Amigo is already installed:
-
-1. Slack workspace menu, then **Invite people**, then **Copy invite link**. Share the link (and the feedback form) with testers.
-2. Testers open **Apps, Amigo** in the sidebar, send a DM (`help` lists the commands), and open the **Home** tab.
-
-Each Slack workspace needs its own install of the app. A tester who wants it in a *different* workspace must install it there from `manifest.json` with their own tokens (see the README), and that workspace's admin may need to approve it.
+Amigo connects out to Slack (Socket Mode), so Slack needs no public URL for events. The only public part is a small web page (install button, privacy, health check) served over HTTPS, which Slack's OAuth redirect requires.
 
 ## What you need
 
-- A machine that is always on: a small cloud VM, a spare PC or a Raspberry Pi class device. About **4 GB RAM** if you also run the local model, much less without it.
-- Docker (with Docker Compose), or Node.js 18+.
-- The two Slack tokens (`SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN`) in a `.env` file on that machine only.
+- An always-on machine with a public IP: a small cloud VM or a home server. About **4 GB RAM** if it also runs the local model.
+- A domain or sub-domain (for example `amigo.example.com`) with its DNS pointed at that machine.
+- Docker with Docker Compose.
+- Your Google Form link for feedback.
 
-## Option A: Docker Compose (bot + local model), recommended
+## 1. Configure the Slack app (one time)
+
+In [api.slack.com/apps](https://api.slack.com/apps), open your Amigo app:
+
+1. **Basic Information**: copy the **Client ID** and **Client Secret** (and keep your **App-Level Token**, `connections:write`, as `SLACK_APP_TOKEN`).
+2. **OAuth & Permissions, Redirect URLs**: add `https://YOUR_DOMAIN/slack/oauth_redirect`.
+3. **Event Subscriptions**: make sure the bot events include `message.im`, `app_home_opened`, `app_uninstalled` and `tokens_revoked` (the repo's `manifest.json` has them). Socket Mode stays on.
+4. **Manage Distribution**: tick the checklist, then **Activate Public Distribution**.
+
+Scopes: the public install asks only for `chat:write`, `im:history`, `commands` and `reactions:write` (voice is off on a server, so the two file scopes are not requested).
+
+## 2. Run it
 
 ```bash
 git clone https://github.com/RSP-git-code/Amigo_SlackBot.git
 cd Amigo_SlackBot
-cp .env.example .env        # then edit .env and paste your two Slack tokens
-docker compose up -d --build
+cp .env.example .env        # then fill in the values below
 ```
 
-The first start downloads the `llama3.2:3b` model (about 2 GB) and creates the `amigo` model. Watch it with:
+In `.env` (never commit this file):
+
+```
+SLACK_APP_TOKEN=xapp-...            # from step 1
+SLACK_CLIENT_ID=...
+SLACK_CLIENT_SECRET=...
+SLACK_STATE_SECRET=<a long random string>      # for example: openssl rand -hex 32
+AMIGO_DOMAIN=amigo.example.com
+AMIGO_FEEDBACK_URL=https://forms.gle/your-form
+```
+
+Start the bot, the local model and HTTPS (Caddy gets the certificate automatically):
 
 ```bash
-docker compose logs -f amigo          # look for "Amigo is running" and "[ollama] warmed up"
-docker compose logs ollama-init       # model download progress
+docker compose --profile public up -d --build
+docker compose logs -f amigo      # look for "Amigo is running (Socket Mode, public install ..."
 ```
 
-The compose file sets the shared-deployment defaults for you: voice off, full-screen page off (it only opens on the machine running Amigo), and a daily reminder cap of 10. English replies take a few seconds on a CPU-only machine.
+The first start downloads the `llama3.2:3b` model (about 2 GB). Check progress with `docker compose logs ollama-init`.
 
-Update after a change: `git pull && docker compose up -d --build`. Stop: `docker compose down` (your data volume is kept).
+## 3. Check and share
 
-## Option B: bot only (a very small machine)
+1. Open `https://YOUR_DOMAIN` in a private window. You should see the Amigo page with **Add to Slack** and **Give feedback**.
+2. Install it into a second, throwaway workspace to test the whole flow. You should get a welcome DM from Amigo.
+3. Share the page link. Put it in the README (section 6.5).
 
-Without the model, English chat falls back to short friendly template replies, and all other features work normally.
+Updating later: `git pull && docker compose --profile public up -d --build`. Stop: `docker compose --profile public down` (data volumes are kept).
 
-```bash
-docker build -t amigo .
-docker run -d --name amigo --restart unless-stopped --env-file .env \
-  -e AMIGO_VOICE=false -e AMIGO_BREATHER_PAGE=false -e AMIGO_BREATHER_AUTOOPEN=false -e AMIGO_DAILY_CAP=10 \
-  -v amigo-data:/app/data amigo
-```
+## Other ways to run
 
-## Option C: no Docker (Node and pm2)
+- **One workspace only** (no OAuth): leave the `SLACK_CLIENT_*` values out and set `SLACK_BOT_TOKEN`. `docker compose up -d --build` runs the bot and the model with no public page.
+- **Bot only, no model** (a very small machine): `docker build -t amigo .` then `docker run -d --restart unless-stopped --env-file .env -e AMIGO_VOICE=false -e AMIGO_BREATHER_PAGE=false -e AMIGO_BREATHER_AUTOOPEN=false -e AMIGO_DAILY_CAP=10 -v amigo-data:/app/data amigo`. English chat falls back to short template replies.
+- **No Docker**: `npm install --omit=dev`, then `pm2 start src/app.js --name amigo` with the same environment variables.
 
-```bash
-npm install --omit=dev
-npm install -g pm2
-AMIGO_VOICE=false AMIGO_BREATHER_PAGE=false AMIGO_BREATHER_AUTOOPEN=false AMIGO_DAILY_CAP=10 pm2 start src/app.js --name amigo
-pm2 save && pm2 startup       # restart after reboots
-```
+## Settings for a shared deployment
 
-Install Ollama separately if you want model chat (`ollama pull llama3.2:3b`, then `ollama create amigo -f Modelfile`).
+These environment variables override `config.json`: `AMIGO_VOICE=false` (heavy and experimental, keep it off), `AMIGO_BREATHER_PAGE=false` and `AMIGO_BREATHER_AUTOOPEN=false` (the full-screen page lives on the machine running Amigo; users still get the Slack pop-up and the GIF), `AMIGO_DAILY_CAP=10` (reminders per person per day), `AMIGO_DATA_DIR` (where data is kept, a Docker volume here). Compose sets the first four for you.
 
-## Settings that matter for a shared deployment
+## Before you share it publicly, read this
 
-These environment variables override `config.json`:
-
-| Variable | Use |
-| --- | --- |
-| `AMIGO_VOICE=false` | Voice is heavy and experimental; keep it off on a server. |
-| `AMIGO_BREATHER_PAGE=false` | The full-screen page lives on the machine running Amigo, remote testers cannot open it. They still get the Slack pop-up and the GIF. |
-| `AMIGO_BREATHER_AUTOOPEN=false` | Never try to open a browser on the server. |
-| `AMIGO_DAILY_CAP=10` | Reminders per person per day. |
-| `AMIGO_DATA_DIR=/app/data` | Where the small per-user settings file is kept (a Docker volume). |
-
-## Safety and privacy checklist
-
-- Never commit `.env`. Use a **new** token for the hosted bot, and rotate it if it is ever exposed.
-- Tell testers what Amigo is: an experimental AI friend, **not a therapist**. Distress detection is phrase-based and can miss wording. The care message points to Tele-MANAS (14416) in India.
-- Amigo reads only DMs sent to it, and it keeps a small JSON file (nickname, language, reminder counts). Workspace owners and admins may still be able to see DMs under Slack's own rules. Testers can send `forget` to clear what Amigo keeps.
-- This is a prototype: one process, one JSON file, a server clock for reminders. It suits a small group of testers, not a company-wide rollout.
-- Listing the app publicly in the Slack Marketplace is a different process (Slack review, HTTP events instead of Socket Mode) and is not covered here.
+- **You become the operator.** Strangers will DM an AI friend about their work stress. Keep the privacy page truthful (it is served at `/privacy`) and do not log or read message text. Amigo logs only message lengths.
+- **Not a therapist.** Distress detection is phrase based and will miss things. The care message points to India's Tele-MANAS (14416); people elsewhere need a local helpline, so add one before inviting people outside India.
+- **Tokens are stored on your server.** Each workspace's bot token is kept in `installations.json` inside the data volume (file mode 600). Protect the machine, back up carefully, and keep `.env` out of git. If a workspace removes the app, its token is deleted automatically.
+- **Capacity.** One process, one small CPU model and one JSON file suit a handful of testers. Several people chatting at once will queue behind the model (each English reply can take several seconds on CPU), so expect slowness and treat the daily cap as protection.
+- **Rotate secrets** (client secret, app token) if they are ever exposed, and use new ones on the server rather than your laptop's.
