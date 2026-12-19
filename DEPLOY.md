@@ -90,8 +90,16 @@ AMIGO_LLM_KEY=<your Hugging Face access token>
 - If the provider is down, over its free limit or slow, Amigo falls back to its built-in replies.
 - Messages that do reach the model leave your server. Say so on the privacy page. Free usage is limited, so check your provider's current limits.
 
-## Ollama on a Hugging Face Space
+## Free Hugging Face Space (single workspace, no card)
 
-Run Ollama (with the `amigo` model created from `Modelfile`) in a Docker Space, then give the bot its address: `OLLAMA_URL=https://<your-space>.hf.space`. For a private Space also set `OLLAMA_TOKEN` to a Hugging Face token with read access. Set both in the bot host's environment only. Free Spaces sleep when idle and lose their disk on restart, so the first reply after a quiet spell may be slow and the model re-downloads on restart.
+[hf-space/](hf-space/) is a Gradio Space that runs everything: it downloads Ollama and `llama3.2:3b`, builds the `amigo` model, downloads this repo's `main` branch and runs the bot in Socket Mode. Untested on a real Space, so watch the first build.
+
+1. Push this repo to GitHub first (the Space downloads `main`). Fork it and set `AMIGO_REPO_TAR` if you use another repo.
+2. On huggingface.co create a Space: SDK **Gradio**, **Blank**, free **CPU basic**, visibility as you like.
+3. Upload the four files in `hf-space/` (`app.py`, `requirements.txt`, `packages.txt`, `README.md`) and `Modelfile` is not needed there (the app uses the repo's copy).
+4. In the Space's **Settings → Variables and secrets** add the secrets `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN` (optional: `AMIGO_FEEDBACK_URL`).
+5. Open the Space; the status box moves through downloading, model download and "bot running". The first start takes several minutes.
+
+Limits: CPU-only replies take a few seconds; the disk is wiped on restart, so the model re-downloads and reminders and nicknames reset; the Space sleeps after a long quiet spell and a visit to its page wakes it. This installs into one workspace only (no public Add to Slack). Messages stay inside your Space and Slack.
 
 **Cost guard:** hosted-model calls are limited per user (`AMIGO_LLM_USER_CAP`, default 30/day) and overall (`AMIGO_LLM_DAILY_CAP`, default 200/day); past a limit Amigo uses its built-in replies. Counters live in memory, so a restart resets them. Don't add a payment method to the provider account unless you also set a hard spending limit there.
